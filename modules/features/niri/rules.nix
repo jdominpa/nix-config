@@ -26,12 +26,20 @@
           { app-id = "^dev\\.noctalia\\.luciole-chooser$"; }
         ];
         open-floating = true;
-        default-column-width.fixed = 1080;
-        default-window-height.fixed = 920;
+        default-column-width.proportion = 0.7;
+        default-window-height.proportion = 0.8;
       }
       {
         matches = [
-          { app-id = "dev.noctalia.Noctalia"; }
+          { app-id = "^dev\\.noctalia\\.luciole$"; }
+        ];
+        open-floating = true;
+        default-column-width.proportion = 0.6;
+        default-window-height.proportion = 0.75;
+      }
+      {
+        matches = [
+          { app-id = "^dev\\.noctalia\\.Noctalia$"; }
         ];
         open-floating = true;
         default-column-width.fixed = 1080;
@@ -47,7 +55,6 @@
             app-id = "^steam$";
             title = "^Steam Settings$";
           }
-          { app-id = "^dev\\.noctalia\\.luciole$"; }
         ];
         open-floating = true;
       }
@@ -60,10 +67,6 @@
         ];
         open-focused = false;
       }
-      # {
-      #   geometry-corner-radius = 12;
-      #   clip-to-geometry = true;
-      # }
     ];
     layer-rules = [
       # Rule for overview mode with noctalia
