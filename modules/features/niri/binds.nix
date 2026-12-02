@@ -15,6 +15,10 @@
           props.hotkey-overlay-title = "Open a terminal";
           content.spawn = "kitty";
         };
+        "Mod+D" = _: {
+          props.hotkey-overlay-title = "Open the file manager";
+          content.spawn = "luciole";
+        };
         "Mod+Space" = _: {
           props.hotkey-overlay-title = "Run application launcher";
           content.spawn = [
