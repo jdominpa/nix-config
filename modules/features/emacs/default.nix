@@ -50,7 +50,7 @@ in
     in
     {
       imports = [ wlib.wrapperModules.emacs ];
-      package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.emacs31 else pkgs.emacs31-pgtk;
+      package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.emacs else pkgs.emacs-pgtk;
       emacsPackages =
         epkgs: with epkgs; [
           ace-window
