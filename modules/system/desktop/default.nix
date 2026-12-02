@@ -9,6 +9,7 @@
       desktop-tools
       gtk
       login-manager
+      luciole
       niri
       nixpak
       noctalia

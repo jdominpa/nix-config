@@ -19,6 +19,12 @@
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # TODO: remove when luciole gets added to nixpkgs
+    # (see https://github.com/NixOS/nixpkgs/pull/589626)
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Emacs package that's not on elpa/melpa
     math-delimiters = {
       url = "github:oantolin/math-delimiters";

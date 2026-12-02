@@ -23,6 +23,7 @@
       {
         matches = [
           { app-id = "xdg-desktop-portal-gtk"; }
+          { app-id = "^dev\\.noctalia\\.luciole-chooser$"; }
         ];
         open-floating = true;
         default-column-width.fixed = 1080;
@@ -46,9 +47,7 @@
             app-id = "^steam$";
             title = "^Steam Settings$";
           }
-          {
-            app-id = "^thunar$";
-          }
+          { app-id = "^dev\\.noctalia\\.luciole$"; }
         ];
         open-floating = true;
       }

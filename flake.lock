@@ -192,6 +192,26 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796218510,
+        "narHash": "sha256-NGgqToSBZ9vRBlRGcQITfMALwqWniKdZkLqUHTq56Hg=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "7aa7f6f7c816be31763de58947b253ba578d895b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "math-delimiters": {
       "flake": false,
       "locked": {

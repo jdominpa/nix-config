@@ -243,6 +243,10 @@ in [WORKAROUNDS.md](WORKAROUNDS.md)).
 - **Portal grants are real grants.** A compromised application can still do
   whatever its portals allow: open links, read a user-chosen file, share the
   screen after the user picks a source.
+- **The file chooser is outside every sandbox.** Luciole, a pre-release file
+  manager, answers the FileChooser portal, and the files it returns are handed
+  to the application. A bug or a compromise in Luciole gives sandboxed
+  applications files the user did not pick.
 - **Downloads.** `~/Downloads` is writable by Brave and LocalSend and readable
   by mpv, so a compromised Brave or LocalSend can plant files there.
 - **Brave can call the file manager.** Through `org.freedesktop.FileManager1` it

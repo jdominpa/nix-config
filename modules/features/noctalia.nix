@@ -91,6 +91,7 @@ in
           templates.builtin_ids = [
             "gtk3"
             "gtk4"
+            "luciole"
             "niri"
           ];
         };
