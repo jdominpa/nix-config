@@ -5,12 +5,13 @@
 }:
 let
   hostName = "beta";
+  system = "aarch64-darwin";
 in
 {
   flake.darwinConfigurations.${hostName} = inputs.nix-darwin.lib.darwinSystem {
-    system = "aarch64-darwin";
+    inherit system;
     modules = [
-      { nixpkgs.hostPlatform = inputs.nixpkgs.lib.mkDefault "aarch64-darwin"; }
+      { nixpkgs.hostPlatform = inputs.nixpkgs.lib.mkDefault system; }
       self.modules.darwin.${hostName}
     ];
   };

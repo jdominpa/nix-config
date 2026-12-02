@@ -26,10 +26,12 @@ repl:
 gc:
     sudo nix-collect-garbage --delete-older-than 7d
 
-# Check whether the flake evaluates and run its tests
+# Check whether the flake evaluates.
 [group('nix')]
 check *FLAGS:
-    nix flake check --no-update-lock-file --no-write-lock-file {{FLAGS}}
+    nix flake check --all-systems \
+        --no-update-lock-file --no-write-lock-file \
+        {{FLAGS}}
 
 # Format the nix files in this repo
 [group('nix')]

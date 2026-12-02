@@ -17,6 +17,13 @@ in
       };
     };
 
+  # Noctalia is Linux-only: no `packages.<darwin>.noctalia` output
+  perSystem =
+    { pkgs, ... }:
+    {
+      wrappers.packages.noctalia = !pkgs.stdenv.hostPlatform.isLinux;
+    };
+
   flake.wrappers.noctalia =
     { wlib, ... }:
     {
