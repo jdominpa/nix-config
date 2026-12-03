@@ -18,6 +18,7 @@ in
         type = lib.types.package;
         readOnly = true;
         default = pkgs.writeText "user-dirs.dirs" ''
+          XDG_DESKTOP_DIR="${home}/Desktop"
           XDG_DOCUMENTS_DIR="${home}/Documents"
           XDG_DOWNLOAD_DIR="${home}/Downloads"
           XDG_PICTURES_DIR="${home}/Pictures"
