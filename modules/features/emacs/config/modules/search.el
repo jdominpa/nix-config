@@ -37,9 +37,9 @@
 ;; [avy] Jump with several keystrokes
 (use-package avy
   :ensure t
-  :bind (("C-," . avy-goto-char-timer)
+  :bind (("M-j" . avy-goto-char-timer)
          :map isearch-mode-map
-         ("C-," . avy-isearch))
+         ("M-j" . avy-isearch))
   :config
   (with-eval-after-load 'embark
     (defun +search-avy-embark-act (pt)

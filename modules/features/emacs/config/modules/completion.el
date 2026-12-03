@@ -60,7 +60,7 @@
 (use-package vertico-quick
   :after vertico
   :bind (:map vertico-map
-              ("C-," . vertico-quick-jump)))
+              ("M-j" . vertico-quick-jump)))
 
 ;; [marginalia] Completion annotations
 (use-package marginalia
@@ -178,10 +178,10 @@
   (consult-customize
    consult-ripgrep consult-grep consult-git-grep
    consult-bookmark consult-recent-file consult-buffer
-   :preview-key "M-,")
+   :preview-key "M-j")
   (consult-customize
    consult-theme
-   :preview-key '("M-," :debounce 0.6 any)))
+   :preview-key '("M-j" :debounce 0.6 any)))
 
 ;; [consult-dir] Insert path quickly in the minibuffer
 (use-package consult-dir
@@ -216,7 +216,7 @@
 (use-package corfu-quick
   :after corfu
   :bind (:map corfu-map
-              ("C-," . corfu-quick-complete)))
+              ("M-j" . corfu-quick-complete)))
 
 (use-package cape
   :ensure t
