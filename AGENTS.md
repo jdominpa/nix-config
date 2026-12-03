@@ -96,9 +96,13 @@ identifiers in backticks.
 
 Config sources live in `modules/features/emacs/config/`.
 
-- **Changes require a rebuild.** `init.el` is inlined into the wrapper at build
-  time and `+core-config-directory` points at a `/nix/store` path, so editing a
-  file in this repo has no effect on a running Emacs until `just switch`.
+- **Changes require a rebuild, except under `just emacs-dev`.** The wrapper
+  loads `early-init.el`, `init.el` and the modules from
+  `+core-config-directory`, which points at a `/nix/store` copy, so editing a
+  file in this repo has no effect on the installed Emacs until `just switch`.
+  `just emacs-dev` runs the installed Emacs with `EMACS_CONFIG_DIRECTORY` set to
+  this checkout, so edits to the files under `config/` apply on restart. Package
+  changes, `nix.el` and the wrapper itself still need `just switch`.
 - Naming conventions for Emacs Lisp symbols are documented at the top of
   `modules/features/emacs/config/init.el`. Follow them.
 - `init.el` loads each module in `+core-module-list` with `load-file`. Modules

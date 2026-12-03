@@ -38,9 +38,16 @@ check *FLAGS:
 fmt:
     nix fmt
 
-# Nix Store can contains corrupted entries if the nix store object has been modified unexpectedly.
-# This command will verify all the store entries,
-# and we need to fix the corrupted entries manually via `sudo nix store delete <store-path-1> <store-path-2> ...`
+# Run the installed Emacs with its configuration read from this checkout instead of the nix store
+[group('emacs')]
+emacs-dev *FLAGS:
+    EMACS_CONFIG_DIRECTORY="{{justfile_directory()}}/modules/features/emacs/config/" \
+        emacs {{FLAGS}}
+
+# Nix Store can contains corrupted entries if the nix store object has been
+# modified unexpectedly. This command will verify all the store entries, and we
+# need to fix the corrupted entries manually via `sudo nix store delete
+# <store-path-1> <store-path-2> ...`
 # Verify all the store entries
 [group('nix')]
 verify-store:

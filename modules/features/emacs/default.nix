@@ -127,25 +127,38 @@ in
       inherit runtimePkgs;
       userDirectory = "~/.emacs.d";
       earlyConfigFile = ''
-        (defvar +core-config-directory "${./config}/"
-          "Directory holding the read-only parts of the configuration.")
+        ;;; -*- lexical-binding: t -*-
+
+        (defvar +core-config-directory
+          (or (prog1 (getenv "EMACS_CONFIG_DIRECTORY")
+                (setenv "EMACS_CONFIG_DIRECTORY" nil))
+              "${./config}/")
+          "Directory containing the files of the emacs configuration.
+        It is set to the nix store copy of the configuration directory, unless
+        EMACS_CONFIG_DIRECTORY names another one.")
 
         ;; Emacs re-derives the delayed defcustoms (`package-user-dir' and friends)
         ;; from `--init-directory' before this file runs, so anything under it that
         ;; needs to be written has to be pointed at `user-emacs-directory' by hand.
         (setq package-user-dir (expand-file-name "elpa" user-emacs-directory)
               package-gnupghome-dir (expand-file-name "elpa/gnupg" user-emacs-directory))
-      ''
-      + builtins.readFile ./config/early-init.el;
+
+        (load (expand-file-name "early-init.el" +core-config-directory)
+              nil 'nomessage 'nosuffix)
+      '';
       # nix.el contains the elisp needed to integrate correctly the emacs
       # configuration with the wrapper's runtimePkgs
-      configFile =
-        builtins.readFile ./config/init.el
-        +
-          builtins.replaceStrings
-            [ "@git@" "@runtimePath@" ]
-            [ (lib.getExe gitPkg) (lib.makeBinPath runtimePkgs) ]
-            (builtins.readFile ./config/nix.el);
+      configFile = ''
+        ;;; -*- lexical-binding: t -*-
+
+        (load (expand-file-name "init.el" +core-config-directory)
+              nil 'nomessage 'nosuffix)
+      ''
+      +
+        builtins.replaceStrings
+          [ "@git@" "@runtimePath@" ]
+          [ (lib.getExe gitPkg) (lib.makeBinPath runtimePkgs) ]
+          (builtins.readFile ./config/nix.el);
       # Fix .app bundle on darwin
       wrapperVariants = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         Emacs = {
