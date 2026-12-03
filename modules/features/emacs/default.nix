@@ -50,7 +50,17 @@ in
     in
     {
       imports = [ wlib.wrapperModules.emacs ];
-      package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.emacs else pkgs.emacs-pgtk;
+      package =
+        let
+          base = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.emacs else pkgs.emacs-pgtk;
+        in
+        # Track org's main branch (GNU-devel ELPA snapshot, pinned by the
+        # emacs-overlay lock) for the new `org-latex-preview'. Overriding the
+        # scope makes packages that depend on org use it too.
+        base
+        // {
+          pkgs = base.pkgs.overrideScope (_: prev: { org = prev.elpaDevelPackages.org; });
+        };
       emacsPackages =
         epkgs: with epkgs; [
           ace-window

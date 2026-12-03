@@ -124,6 +124,13 @@
     (call-interactively 'org-store-link)
     (org-capture nil "i")))
 
+
+(use-package org-latex-preview
+  :hook (org-mode . org-latex-preview-mode)
+  :config
+  (setq org-latex-preview-persist-expiry 30
+        org-latex-preview-mode-update-delay 0.5))
+
 (use-package org-refile
   :after org
   :config
