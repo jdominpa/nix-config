@@ -25,51 +25,19 @@
   :config
   (setq math-delimiters-compressed-display-math nil))
 
-;; [auctex]
-(use-package latex
-  :ensure auctex
-  :hook ((LaTeX-mode . turn-on-cdlatex)
-         (LaTeX-mode . turn-on-cdlatex-electricindex)
-         (LaTeX-mode . turn-on-auto-fill)
-         (LaTeX-mode . TeX-source-correlate-mode)
-         (LaTeX-mode . (lambda ()
-                         (setq-local fill-column 85)))
-         (LaTeX-mode . prettify-symbols-mode)
-         (LaTeX-mode . jinx-mode))
-  :bind (:map LaTeX-mode-map
-              ("$" . math-delimiters-insert)
-              ("M-n" . TeX-next-error)
-              ("M-p" . TeX-previous-error))
-  :config
-  (setq
-   ;; Just save, don't ask before each compilation
-   TeX-save-query nil
-   ;; Parse on save
-   TeX-auto-save t
-   ;; Parse on load
-   TeX-parse-self t
-   ;; Use hidden directories for AUCTeX files
-   TeX-auto-local ".auctex-auto"
-   TeX-style-local ".auctex-style"
-   TeX-auto-untabify t
-   TeX-newline-function 'reindent-then-newline-and-indent
-   ;; Don't start the emacs server when correlating sources
-   TeX-source-correlate-start-server nil)
-  (setcdr (assq 'output-pdf TeX-view-program-selection)
-          '("PDF Tools"))
-  (add-hook 'TeX-after-compilation-finished-functions
-            #'TeX-revert-document-buffer))
-
 ;; [cdlatex] Tab navigation in latex files
 (use-package cdlatex
   :ensure t
-  :after latex
-  :init
-  ;; NOTE: these need to be set at init time, otherwise they don't take effect
-  ;; properly
-  (setq cdlatex-math-symbol-prefix ?\;
-        cdlatex-takeover-dollar nil
-        cdlatex-takeover-parenthesis nil)
+  :bind (:map cdlatex-mode-map
+         ("$" . math-delimiters-insert)
+         ("[" . nil)
+         ("(" . nil)
+         ("{" . nil)
+         :package org  ; bind after org loads
+         :map org-cdlatex-mode-map
+         ("$" . math-delimiters-insert))
+  :custom
+  (cdlatex-math-symbol-prefix ?\;)
   :config
   (setq cdlatex-use-dollar-to-ensure-math nil
         cdlatex-sub-super-scripts-outside-math-mode nil
@@ -105,6 +73,40 @@
       (push cmd cdlatex-command-alist))
     (cdlatex-reset-mode)))
 
+;; [auctex]
+(use-package latex
+  :ensure auctex
+  :hook ((LaTeX-mode . turn-on-cdlatex)
+         (LaTeX-mode . turn-on-cdlatex-electricindex)
+         (LaTeX-mode . turn-on-auto-fill)
+         (LaTeX-mode . TeX-source-correlate-mode)
+         (LaTeX-mode . (lambda ()
+                         (setq-local fill-column 85)))
+         (LaTeX-mode . prettify-symbols-mode)
+         (LaTeX-mode . jinx-mode))
+  :bind (:map LaTeX-mode-map
+              ("M-n" . TeX-next-error)
+              ("M-p" . TeX-previous-error))
+  :config
+  (setq
+   ;; Just save, don't ask before each compilation
+   TeX-save-query nil
+   ;; Parse on save
+   TeX-auto-save t
+   ;; Parse on load
+   TeX-parse-self t
+   ;; Use hidden directories for AUCTeX files
+   TeX-auto-local ".auctex-auto"
+   TeX-style-local ".auctex-style"
+   TeX-auto-untabify t
+   TeX-newline-function 'reindent-then-newline-and-indent
+   ;; Don't start the emacs server when correlating sources
+   TeX-source-correlate-start-server nil)
+  (setcdr (assq 'output-pdf TeX-view-program-selection)
+          '("PDF Tools"))
+  (add-hook 'TeX-after-compilation-finished-functions
+            #'TeX-revert-document-buffer))
+
 (use-package reftex
   :after latex
   :hook (LaTeX-mode . turn-on-reftex)
@@ -127,6 +129,4 @@
   (defun +writing-preview-larger-previews-h ()
     "Increases `LaTeX-mode' preview scale."
     (setq preview-scale-function
-          (lambda ()
-            (* 1.25
-               (funcall (preview-scale-from-face)))))))
+          (lambda () (* 1.25 (funcall (preview-scale-from-face)))))))

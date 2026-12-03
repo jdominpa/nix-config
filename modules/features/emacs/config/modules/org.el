@@ -35,16 +35,11 @@
         org-log-redeadline 'time
         org-log-reschedule 'time
         org-todo-keywords '((sequence "TODO(t)" "HOLD(h@/!)" "|" "CANCELED(c@)" "DONE(d!)"))
-        org-archive-location (expand-file-name "archive/%s::" org-directory)
         ;; Subscript behavior
         org-use-sub-superscripts '{}
-        org-export-with-sub-superscripts '{}
         ;; Appearance
         org-highlight-latex-and-related '(latex)
-        org-hide-emphasis-markers t
         org-hide-leading-stars t
-        org-pretty-entities t
-        org-auto-align-tags nil
         org-tags-column 0
         ;; Keybinding behavior
         org-special-ctrl-a/e t
@@ -54,30 +49,23 @@
   (setf (alist-get "\\.pdf\\'" org-file-apps nil nil #'equal) 'emacs)
   (add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp")))
 
-(use-package org-entities
+(use-package org-agenda
+  :bind ("C-c o a" . org-agenda)
+  :config
+  (setq org-agenda-files (mapcar
+                          (lambda (file) (expand-file-name file org-directory))
+                          '("agenda.org" "inbox.org"))
+        org-agenda-window-setup 'current-window
+        org-deadline-past-days 365
+        org-scheduled-past-days 365
+        org-agenda-skip-timestamp-if-done t
+        org-agenda-skip-deadline-if-done t
+        org-agenda-skip-scheduled-if-done t))
+
+(use-package org-archive
   :after org
   :config
-  (setq org-entities-user
-        '(("vdash" "\\vdash" t "⊢" "⊢" "⊢" "⊢")
-          ("vDash" "\\vDash" t "⊨" "⊨" "⊨" "⊨")
-          ("Vdash" "\\Vdash" t "⊩" "⊩" "⊩" "⊩")
-          ("Vvdash" "\\Vvdash" t "⊪" "⊪" "⊪" "⊪")
-          ("nvdash" "\\nvdash" t "⊬" "⊬" "⊬" "⊬")
-          ("nvDash" "\\nvDash" t "⊭" "⊭" "⊭" "⊭")
-          ("nVdash" "\\nVdash" t "⊮" "⊮" "⊮" "⊮")
-          ("nVDash" "\\nVDash" t "⊯" "⊯" "⊯" "⊯")
-          ("subseteq" "\\subseteq" t "⊆" "⊆" "⊆" "⊆")
-          ("supseteq" "\\supseteq" t "⊇" "⊇" "⊇" "⊇")
-          ("subsetneq" "\\subsetneq" t "⊊" "⊊" "⊊" "⊊")
-          ("supsetneq" "\\supsetneq" t "⊋" "⊋" "⊋" "⊋")
-          ("nsubseteq" "\\nsubseteq" t "⊈" "⊈" "⊈" "⊈")
-          ("nsupseteq" "\\nsupseteq" t "⊉" "⊉" "⊉" "⊉")
-          ("nsubseteqq" "\\nsubseteqq" t "⊈" "⊈" "⊈" "⊈")
-          ("nsupseteqq" "\\nsupseteqq" t "⊉" "⊉" "⊉" "⊉")
-          ("subsetneqq" "\\subsetneqq" t "⊊" "⊊" "⊊" "⊊")
-          ("supsetneqq" "\\supsetneqq" t "⊋" "⊋" "⊋" "⊋")
-          ("nsubset" "\\nsubset" t "⊄" "⊄" "⊄" "⊄")
-          ("nsupset" "\\nsupset" t "⊅" "⊅" "⊅" "⊅"))))
+  (setq org-archive-location (expand-file-name "archive/%s::" org-directory)))
 
 (use-package org-capture
   :bind (("C-c o c" . org-capture)
@@ -124,6 +112,30 @@
     (call-interactively 'org-store-link)
     (org-capture nil "i")))
 
+(use-package org-entities
+  :after org
+  :config
+  (setq org-entities-user
+        '(("vdash" "\\vdash" t "⊢" "⊢" "⊢" "⊢")
+          ("vDash" "\\vDash" t "⊨" "⊨" "⊨" "⊨")
+          ("Vdash" "\\Vdash" t "⊩" "⊩" "⊩" "⊩")
+          ("Vvdash" "\\Vvdash" t "⊪" "⊪" "⊪" "⊪")
+          ("nvdash" "\\nvdash" t "⊬" "⊬" "⊬" "⊬")
+          ("nvDash" "\\nvDash" t "⊭" "⊭" "⊭" "⊭")
+          ("nVdash" "\\nVdash" t "⊮" "⊮" "⊮" "⊮")
+          ("nVDash" "\\nVDash" t "⊯" "⊯" "⊯" "⊯")
+          ("subseteq" "\\subseteq" t "⊆" "⊆" "⊆" "⊆")
+          ("supseteq" "\\supseteq" t "⊇" "⊇" "⊇" "⊇")
+          ("subsetneq" "\\subsetneq" t "⊊" "⊊" "⊊" "⊊")
+          ("supsetneq" "\\supsetneq" t "⊋" "⊋" "⊋" "⊋")
+          ("nsubseteq" "\\nsubseteq" t "⊈" "⊈" "⊈" "⊈")
+          ("nsupseteq" "\\nsupseteq" t "⊉" "⊉" "⊉" "⊉")
+          ("nsubseteqq" "\\nsubseteqq" t "⊈" "⊈" "⊈" "⊈")
+          ("nsupseteqq" "\\nsupseteqq" t "⊉" "⊉" "⊉" "⊉")
+          ("subsetneqq" "\\subsetneqq" t "⊊" "⊊" "⊊" "⊊")
+          ("supsetneqq" "\\supsetneqq" t "⊋" "⊋" "⊋" "⊋")
+          ("nsubset" "\\nsubset" t "⊄" "⊄" "⊄" "⊄")
+          ("nsupset" "\\nsupset" t "⊅" "⊅" "⊅" "⊅"))))
 
 (use-package org-latex-preview
   :hook (org-mode . org-latex-preview-mode)
@@ -138,19 +150,6 @@
         org-refile-use-outline-path 'file
         org-outline-path-complete-in-steps nil
         org-refile-allow-creating-parent-nodes 'confirm))
-
-(use-package org-agenda
-  :bind ("C-c o a" . org-agenda)
-  :config
-  (setq org-agenda-files (mapcar
-                          (lambda (file) (expand-file-name file org-directory))
-                          '("agenda.org" "inbox.org"))
-        org-agenda-window-setup 'current-window
-        org-deadline-past-days 365
-        org-scheduled-past-days 365
-        org-agenda-skip-timestamp-if-done t
-        org-agenda-skip-deadline-if-done t
-        org-agenda-skip-scheduled-if-done t))
 
 (use-package denote
   :ensure t
