@@ -16,7 +16,7 @@
 
 (use-package org
   :ensure t
-  :hook ((org-mode . turn-on-auto-fill)
+  :hook ((org-mode . visual-line-mode)
          (org-mode . turn-on-org-cdlatex))
   :bind (("C-c o s" . org-store-link)
          :map org-mode-map
