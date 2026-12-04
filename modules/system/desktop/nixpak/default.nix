@@ -49,7 +49,19 @@
         let
           name = baseNameOf sandbox.app.binPath;
           script = "${sandbox.script}/bin/${name}";
+          # Files picked in the file chooser reach the sandbox through the
+          # document portal's FUSE mount, which only exists once the portal
+          # has been activated. bubblewrap skips the bind of a missing source
+          # (`--bind-try`), so an application started before that never sees
+          # the files it is given. Asking for the mount point activates the
+          # portal and returns once it is mounted.
+          activateDocumentPortal = lib.optionalString (lib.elem "FileChooser" sandbox.portals) ''
+            ${pkgs.systemd}/bin/busctl --user --quiet call org.freedesktop.portal.Documents \
+              /org/freedesktop/portal/documents org.freedesktop.portal.Documents GetMountPoint \
+              || echo "${name}: the document portal is not available, picked files will not reach the sandbox" >&2
+          '';
           launcher = pkgs.writeShellScript name ''
+            ${activateDocumentPortal}
             exec ${waylandSecurityContext}/bin/wayland-security-context \
               ${lib.escapeShellArg sandbox.flatpak.appId} ${script} "$@"
           '';

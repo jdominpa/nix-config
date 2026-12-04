@@ -60,7 +60,10 @@ D-Bus names) is opt-in, so each sandbox's definition lists what it gets.
 - **Portal identity:** nixpak writes a `/.flatpak-info`, so `xdg-desktop-portal`
   treats the process as a Flatpak application: files chosen in the file chooser
   arrive through the document portal, and the Secret portal hands out a key per
-  application ID.
+  application ID. The launcher of an application with the FileChooser portal
+  activates the document portal first: its mount is bound only if it exists
+  when the sandbox starts, and without it the application never sees a picked
+  file.
 - **Network:** none by default (`bubblewrap.network`, opt-in). An application
   that opts in gets `pasta` in isolate mode: a loopback of its own (host
   services on `127.0.0.1` are out of reach), a fixed fake address, no inbound
