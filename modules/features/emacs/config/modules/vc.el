@@ -25,13 +25,6 @@
   :hook ((after-init . global-diff-hl-mode)
          (vc-dir-mode . diff-hl-dir-mode)
          (dired-mode . diff-hl-dired-mode))
-  ;; :bind (:map diff-hl-mode-map
-  ;;             ("C-c v v" . diff-hl-show-hunk)
-  ;;             ("C-c v r" . diff-hl-revert-hunk)
-  ;;             ("C-c v [" . diff-hl-previous-hunk)
-  ;;             ("C-c v ]" . diff-hl-next-hunk)
-  ;;             ("C-c v s" . diff-hl-stage-current-hunk)
-  ;;             ("C-c v u" . diff-hl-undo-revert-hunk))
   :config
   (setq
    ;; Don't draw borders around fringe indicators
@@ -48,7 +41,6 @@
 ;; [magit] Interactive git front-end
 (use-package magit
   :ensure t
-  :hook (git-commit-mode . goto-address-mode)
   :bind ("C-x g" . magit-status)
   :config
   (setq

@@ -20,10 +20,7 @@
          (org-mode . turn-on-org-cdlatex))
   :bind (("C-c o s" . org-store-link)
          :map org-mode-map
-         ("M-g o" . consult-org-heading)
-         :map org-cdlatex-mode-map
-         ("`" . nil)
-         (";" . cdlatex-math-symbol))
+         ("M-g o" . consult-org-heading))
   :config
   (setopt org-enforce-todo-dependencies t
           org-enforce-todo-checkbox-dependencies t)

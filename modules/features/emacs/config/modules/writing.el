@@ -3,6 +3,7 @@
 ;; [jinx] Spellchecking
 (use-package jinx
   :ensure t
+  :hook (LaTeX-mode . jinx-mode)
   :bind (([remap ispell-word] . jinx-correct)
          :map jinx-mode-map
          ("M-$" . jinx-correct)
@@ -28,6 +29,8 @@
 ;; [cdlatex] Tab navigation in latex files
 (use-package cdlatex
   :ensure t
+  :hook ((LaTeX-mode . turn-on-cdlatex)
+         (LaTeX-mode . turn-on-cdlatex-electricindex))
   :bind (:map cdlatex-mode-map
          ("$" . math-delimiters-insert)
          ("[" . nil)
@@ -35,7 +38,9 @@
          ("{" . nil)
          :package org  ; bind after org loads
          :map org-cdlatex-mode-map
-         ("$" . math-delimiters-insert))
+         ("$" . math-delimiters-insert)
+         ("`" . nil)
+         (";" . cdlatex-math-symbol))
   :custom
   (cdlatex-math-symbol-prefix ?\;)
   :config
@@ -76,14 +81,10 @@
 ;; [auctex]
 (use-package latex
   :ensure auctex
-  :hook ((LaTeX-mode . turn-on-cdlatex)
-         (LaTeX-mode . turn-on-cdlatex-electricindex)
-         (LaTeX-mode . turn-on-auto-fill)
+  :hook ((LaTeX-mode . turn-on-auto-fill)
          (LaTeX-mode . TeX-source-correlate-mode)
-         (LaTeX-mode . (lambda ()
-                         (setq-local fill-column 85)))
-         (LaTeX-mode . prettify-symbols-mode)
-         (LaTeX-mode . jinx-mode))
+         (LaTeX-mode . (lambda () (setq-local fill-column 85)))
+         (LaTeX-mode . prettify-symbols-mode))
   :bind (:map LaTeX-mode-map
               ("M-n" . TeX-next-error)
               ("M-p" . TeX-previous-error))

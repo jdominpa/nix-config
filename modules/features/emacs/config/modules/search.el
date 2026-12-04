@@ -32,7 +32,8 @@
 ;; [goto-addr] Click to open URL
 (use-package goto-addr
   :hook ((text-mode . goto-address-mode)
-         (prog-mode . goto-address-prog-mode)))
+         (prog-mode . goto-address-prog-mode)
+         (git-commit-mode . goto-address-mode)))
 
 ;; [avy] Jump with several keystrokes
 (use-package avy
