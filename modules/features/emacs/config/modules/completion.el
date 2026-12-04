@@ -176,12 +176,12 @@
         xref-show-definitions-function #'consult-xref)
   ;; Better preview
   (consult-customize
-   consult-ripgrep consult-grep consult-git-grep
+   consult-ripgrep consult-grep consult-git-grep consult-man
    consult-bookmark consult-recent-file consult-buffer
-   :preview-key "M-j")
+   :preview-key "M-.")
   (consult-customize
    consult-theme
-   :preview-key '("M-j" :debounce 0.6 any)))
+   :preview-key '("M-." :debounce 0.6 any)))
 
 ;; [consult-dir] Insert path quickly in the minibuffer
 (use-package consult-dir
