@@ -74,14 +74,6 @@ own unsandboxed applications, the ports forwarded into Brave's sandbox
 (Syncthing's GUI and CoolerControl) or LocalSend's sandbox, which shares the
 host network.
 
-Syncthing does not ask the router to forward a port (UPnP/NAT-PMP) and sends
-no usage or crash reports. It still uses global discovery and relays, so that
-devices sync across networks: Syncthing's discovery servers learn each device's
-ID and IP address, and a relay operator sees both devices and the traffic
-volume, not its content. On alpha, the trusted devices and shared folders are
-declared in its host module; those added in the GUI are deleted when the service
-restarts. On beta they are set in the GUI.
-
 The Bluetooth adapter is off at boot. When it is on, pairable and discoverable
 modes end after 30 seconds and it uses private addresses. NetworkManager uses a
 new random MAC address on every Wi-Fi and Ethernet connection and IPv6
