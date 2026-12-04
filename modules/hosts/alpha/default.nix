@@ -98,7 +98,7 @@ in
             path = config.userDirs.dirs.documents;
             versioning = {
               type = "staggered";
-              params.maxAge = 2592000; # 30 days, in seconds
+              params.maxAge = "2592000"; # 30 days, in seconds
             };
             devices = [
               "beta"
