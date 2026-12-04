@@ -1,10 +1,12 @@
 {
+  config,
   inputs,
   self,
   ...
 }:
 let
   hostName = "alpha";
+  home = config.user.homeDirectory.linux;
 in
 {
   flake.nixosConfigurations.${hostName} = inputs.nixpkgs.lib.nixosSystem {
@@ -13,7 +15,7 @@ in
   };
 
   flake.modules.nixos.${hostName} =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       imports = [
         inputs.nixos-hardware.nixosModules.common-cpu-intel
@@ -85,6 +87,46 @@ in
       };
 
       programs.coolercontrol.enable = true;
+
+      services.syncthing.settings = {
+        devices = {
+          beta.id = "L7XZTU5-7OKWFMG-WCPA6A7-BK6GBGD-AQWIPPH-SM4CCQF-NQ4FS3J-QAEL5AL";
+          lambda.id = "C4PWHQV-5E323XO-5FTGEEF-Z54Q2DY-PH4FQQD-JTXINW5-JNRAJJP-BRUISQJ";
+        };
+        folders = {
+          Documents = {
+            path = config.userDirs.dirs.documents;
+            versioning = {
+              type = "staggered";
+              params.maxAge = 2592000; # 30 days, in seconds
+            };
+            devices = [
+              "beta"
+              "lambda"
+            ];
+          };
+          Pictures = {
+            path = config.userDirs.dirs.pictures;
+            versioning = {
+              type = "trashcan";
+              params.cleanoutDays = "30";
+            };
+            devices = [
+              "beta"
+              "lambda"
+            ];
+          };
+          SeedVault = {
+            path = "${home}/GrapheneOS/SeedVault";
+            type = "receiveonly";
+            versioning = {
+              type = "trashcan";
+              params.cleanoutDays = "7";
+            };
+            devices = [ "lambda" ];
+          };
+        };
+      };
 
       networking = {
         inherit hostName;

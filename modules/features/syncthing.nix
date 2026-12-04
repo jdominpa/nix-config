@@ -14,6 +14,13 @@ in
       configDir = "${homeDirectory.linux}/.config/syncthing";
       dataDir = homeDirectory.linux;
       openDefaultPorts = true;
+      overrideDevices = true;
+      overrideFolders = true;
+      settings.options = {
+        natEnabled = false;
+        urAccepted = -1;
+        crashReportingEnabled = false;
+      };
     };
   };
 
