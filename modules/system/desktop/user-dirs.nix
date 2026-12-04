@@ -14,19 +14,28 @@ in
       ...
     }:
     {
-      options.userDirs.file = lib.mkOption {
-        type = lib.types.package;
-        readOnly = true;
-        default = pkgs.writeText "user-dirs.dirs" ''
-          XDG_DESKTOP_DIR="${home}/Desktop"
-          XDG_DOCUMENTS_DIR="${home}/Documents"
-          XDG_DOWNLOAD_DIR="${home}/Downloads"
-          XDG_PICTURES_DIR="${home}/Pictures"
-        '';
-        description = ''
-          The `user-dirs.dirs` file, linked into the home directory and
-          mounted in the nixpak sandboxes.
-        '';
+      options.userDirs = {
+        dirs = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          default = {
+            desktop = "${home}/Desktop";
+            documents = "${home}/Documents";
+            download = "${home}/Downloads";
+            pictures = "${home}/Pictures";
+          };
+          description = "Attribute set which defines the XDG user directories.";
+        };
+
+        file = lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+          default = pkgs.writeText "user-dirs.dirs" (
+            lib.concatLines (
+              lib.mapAttrsToList (name: path: ''XDG_${lib.toUpper name}_DIR="${path}"'') config.userDirs.dirs
+            )
+          );
+          description = "The `user-dirs.dirs` file.";
+        };
       };
 
       config.systemd.tmpfiles.rules = [
