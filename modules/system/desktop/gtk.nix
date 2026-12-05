@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  flakeTheme = config.theme;
+in
 {
   flake.modules.nixos.gtk =
     { lib, pkgs, ... }:
@@ -12,11 +16,10 @@
           package = pkgs.papirus-icon-theme;
         };
         cursor = {
-          name = "Bibata-Modern-Ice";
-          size = 24;
-          package = pkgs.bibata-cursors;
+          inherit (flakeTheme.cursor) name size;
+          package = flakeTheme.cursor.package pkgs;
         };
-        font = "Aporetic Sans 12";
+        font = "${flakeTheme.fonts.sansSerif.name} 12";
       };
       # Ensure xwayland-satellite uses the cursor theme
       defaultCursorTheme = pkgs.writeTextDir "share/icons/default/index.theme" ''

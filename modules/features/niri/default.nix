@@ -1,7 +1,11 @@
 {
+  config,
   self,
   ...
 }:
+let
+  inherit (config.theme) cursor;
+in
 {
   flake.modules.nixos.niri =
     { config, pkgs, ... }:
@@ -35,7 +39,7 @@
       imports = [ wlib.wrapperModules.niri ];
       runtimePkgs = [
         (self.wrappers.kitty.wrap { inherit pkgs; })
-        pkgs.bibata-cursors
+        (cursor.package pkgs)
         pkgs.brightnessctl
         pkgs.playerctl
         pkgs.wireplumber # wpctl
@@ -43,8 +47,8 @@
       ];
       settings = {
         cursor = [
-          { xcursor-theme = "Bibata-Modern-Ice"; }
-          { xcursor-size = 24; }
+          { xcursor-theme = cursor.name; }
+          { xcursor-size = cursor.size; }
         ];
         gestures.hot-corners.off = _: { };
         hotkey-overlay.skip-at-startup = _: { };

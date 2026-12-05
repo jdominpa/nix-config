@@ -1,4 +1,6 @@
+{ config, ... }:
 let
+  inherit (config.theme.fonts) monospace;
   install = {
     wrappers.kitty.enable = true;
   };
@@ -15,7 +17,7 @@ in
     {
       imports = [ wlib.wrapperModules.kitty ];
       font = {
-        name = "Aporetic Sans Mono";
+        inherit (monospace) name;
         size = 13;
       };
       settings = {

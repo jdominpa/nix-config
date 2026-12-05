@@ -1,28 +1,31 @@
+{ config, lib, ... }:
 let
-  fonts =
+  inherit (config.theme) fonts;
+  fontsPkgs =
     { pkgs, ... }:
     {
-      fonts.packages = with pkgs; [
-        aporetic
-        noto-fonts
-        noto-fonts-cjk-sans
-        noto-fonts-cjk-serif
-        noto-fonts-color-emoji
-      ];
+      fonts.packages =
+        lib.unique (map (font: font.package pkgs) (lib.attrValues fonts))
+        ++ (with pkgs; [
+          noto-fonts
+          noto-fonts-cjk-sans
+          noto-fonts-cjk-serif
+          noto-fonts-color-emoji
+        ]);
     };
 in
 {
   flake.modules.nixos.fonts = {
-    imports = [ fonts ];
+    imports = [ fontsPkgs ];
     fonts.fontconfig.defaultFonts = {
-      serif = [ "Aporetic Serif" ];
-      sansSerif = [ "Aporetic Sans" ];
-      monospace = [ "Aporetic Sans Mono" ];
+      serif = [ fonts.serif.name ];
+      sansSerif = [ fonts.sansSerif.name ];
+      monospace = [ fonts.monospace.name ];
       emoji = [ "Noto Color Emoji" ];
     };
   };
 
   flake.modules.darwin.fonts = {
-    imports = [ fonts ];
+    imports = [ fontsPkgs ];
   };
 }
