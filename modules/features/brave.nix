@@ -1,11 +1,22 @@
 {
   flake.modules.nixos.brave =
     { lib, pkgs, ... }:
+    let
+      # TODO: WA-011: the renderers of 1.100.59 segfault on every page load,
+      # 1.99.56 does not. Drop this once nixpkgs ships a release past 1.100.59.
+      brave = pkgs.brave.overrideAttrs (_: rec {
+        version = "1.99.56";
+        src = pkgs.fetchurl {
+          url = "https://github.com/brave/brave-browser/releases/download/v${version}/brave-browser_${version}_amd64.deb";
+          hash = "sha256-W1r00Qh1j+XoK3yxGa8gOXepD8s0ubBzGTF/hj84vHI=";
+        };
+      });
+    in
     {
       security.nixpak.apps.brave.configuration =
         { sloth, ... }:
         {
-          app.package = pkgs.brave;
+          app.package = brave;
           # Not Brave's own ID: the Secret portal hands each application a key
           # of its own, chosen by this ID, and Brave encrypts its cookies and
           # passwords with it. Unsandboxed, Brave registers as Chromium, so its

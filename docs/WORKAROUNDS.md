@@ -13,7 +13,9 @@ removing it.
 
 ## Pins
 
-None.
+|ID    |What and where                                                    |Why                                                                                                                                                                                |Removal condition                                                                                                                  |Added     |Revisit                     |
+|------|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|----------|----------------------------|
+|WA-011|Brave held at 1.99.56 (`overrideAttrs` in `brave.nix`), alpha only|The tab processes of 1.100.59 segfault on every page load, also outside nixpak with a fresh profile and with `vm.mmap_rnd_bits` lowered; 1.99.56 does not. The pin gets no security fixes|nixpkgs ships a release past 1.100.59 that loads pages; check it outside the sandbox with `--user-data-dir=$(mktemp -d)` first|2026-12-05|on every `flake.lock` update|
 
 ## Workarounds
 
