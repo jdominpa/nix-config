@@ -9,6 +9,7 @@
       chrony
       fonts
       hardening
+      home
       locale
       nix
       pipewire
@@ -24,6 +25,7 @@
     imports = with self.modules.darwin; [
       fonts
       hardening
+      home
       homebrew
       locale
       nix

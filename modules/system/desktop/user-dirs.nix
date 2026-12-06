@@ -38,8 +38,6 @@ in
         };
       };
 
-      config.systemd.tmpfiles.rules = [
-        "L+ ${home}/.config/user-dirs.dirs - - - - ${config.userDirs.file}"
-      ];
+      config.home.configFile."user-dirs.dirs".source = config.userDirs.file;
     };
 }

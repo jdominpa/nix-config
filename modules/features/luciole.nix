@@ -1,11 +1,7 @@
 {
-  config,
   inputs,
   ...
 }:
-let
-  inherit (config.user) username;
-in
 {
   flake.modules.nixos.luciole =
     {
@@ -52,15 +48,13 @@ in
           ];
         };
         # Luciole reads its config from `$XDG_CONFIG_HOME`
-        systemd.user.tmpfiles.users.${username}.rules =
-          lib.optional (cfg.settings != { })
-            "L+ %h/.config/luciole/config.toml - - - - ${
-              # Validated with `luciole config validate` at build time
-              import "${inputs.luciole}/nix/config_file.nix" {
-                inherit pkgs;
-                inherit (cfg) package settings;
-              }
-            }";
+        home.configFile."luciole/config.toml" = lib.mkIf (cfg.settings != { }) {
+          # Validated with `luciole config validate` at build time
+          source = import "${inputs.luciole}/nix/config_file.nix" {
+            inherit pkgs;
+            inherit (cfg) package settings;
+          };
+        };
       };
     };
 }
