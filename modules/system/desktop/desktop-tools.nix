@@ -7,7 +7,10 @@
         loupe
         seahorse
       ];
-      # Sandboxed mpv
+
+      # Sandboxed mpv opens no file chooser, so it can only play files in the
+      # read-only directories below. `umpv` starts a new sandbox each time
+      # instead of queueing into the running player.
       security.nixpak.apps.mpv.configuration =
         { sloth, ... }:
         {
@@ -31,7 +34,7 @@
             };
           };
         };
-      # Sandboxed localsend
+
       security.nixpak.apps.localsend.configuration =
         { sloth, ... }:
         {
@@ -42,7 +45,10 @@
             "Notification"
             "OpenURI"
           ];
-          # Discovery needs multicast, which pasta cannot pass through
+          # Discovery needs multicast, which pasta cannot pass through (WA-009).
+          # On the host network it also reaches every service on the host's
+          # loopback and X11's abstract socket. Hence, a compromised LocalSend
+          # can read and inject input in X11 windows.
           pasta.enable = false;
           bubblewrap = {
             network = true;

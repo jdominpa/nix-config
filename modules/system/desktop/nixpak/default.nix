@@ -1,3 +1,22 @@
+# Shared policy of the nixpak sandboxes.
+#
+# To sandbox an application, declare `security.nixpak.apps.<name>.configuration`
+# next to its package, set `app.package` and `flatpak.appId`, and grant what it
+# needs:
+#
+# - `portals = [ "FileChooser" … ]`: portal interfaces it may call
+# - `dbus.policies."<name>" = "talk"`: bus names (`see`, `talk`, `own`)
+# - `bubblewrap.bind.rw` / `.ro`: paths; `sloth.mkdir` for directories
+# - `bubblewrap.network = true`: network, through pasta unless
+#   `pasta.enable = false`
+# - `pasta.args = lib.mkAfter [ "--tcp-ns" "<ports>" ]`: host loopback ports
+#   reachable from the sandbox
+# - `bubblewrap.sockets.pulse` / `.pipewire`: audio, recording included
+# - `gpu.enable = false`: no GPU devices or drivers
+#
+# The home directory a sandbox sees is a tmpfs. A file saved outside the mounted
+# paths seems to save and is gone when the application exits, including in a
+# user directory it does not mount.
 {
   inputs,
   ...
@@ -14,7 +33,6 @@
       inherit (config) i18n time;
       # Icon themes of the system, for the cursor theme
       icons = "/run/current-system/sw/share/icons";
-      # From the `user-dirs.nix` module
       userDirs = config.userDirs.file;
 
       waylandSecurityContext = pkgs.stdenv.mkDerivation {
@@ -50,11 +68,11 @@
           name = baseNameOf sandbox.app.binPath;
           script = "${sandbox.script}/bin/${name}";
           # Files picked in the file chooser reach the sandbox through the
-          # document portal's FUSE mount, which only exists once the portal
-          # has been activated. bubblewrap skips the bind of a missing source
-          # (`--bind-try`), so an application started before that never sees
-          # the files it is given. Asking for the mount point activates the
-          # portal and returns once it is mounted.
+          # document portal's FUSE mount, which only exists once the portal has
+          # been activated. Since bubblewrap skips the bind of a missing source
+          # (`--bind-try`), an application started before that never sees the
+          # files it is given. Asking for the mount point activates the portal
+          # and returns once it is mounted.
           activateDocumentPortal = lib.optionalString (lib.elem "FileChooser" sandbox.portals) ''
             ${pkgs.systemd}/bin/busctl --user --quiet call org.freedesktop.portal.Documents \
               /org/freedesktop/portal/documents org.freedesktop.portal.Documents GetMountPoint \

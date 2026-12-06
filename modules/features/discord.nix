@@ -26,7 +26,9 @@
             network = true;
             sockets = {
               pulse = true;
-              pipewire = true; # needed for screen-share audio
+              # Needed for screen-share audio (WA-007). It also lets Vesktop
+              # list and record other applications' streams and the camera.
+              pipewire = true;
             };
             bind.rw = [
               (sloth.mkdir (sloth.concat' sloth.homeDir "/.config/vesktop"))

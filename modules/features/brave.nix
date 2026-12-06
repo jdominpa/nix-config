@@ -21,7 +21,9 @@
           # of its own, chosen by this ID, and Brave encrypts its cookies and
           # passwords with it. Unsandboxed, Brave registers as Chromium, so its
           # profile is encrypted with the key of `org.chromium.Chromium`; any
-          # other ID would leave it unreadable.
+          # other ID would leave it unreadable. If the portal is unavailable
+          # Chromium falls back to a weaker key: check
+          # `os_crypt.portal.prev_init_success` in the profile's `Local State`.
           flatpak.appId = "org.chromium.Chromium";
           portals = [
             "FileChooser"

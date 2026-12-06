@@ -6,10 +6,8 @@ entry points.
 
 ## Operations and policy
 
-- [Security](SECURITY.md): threat model, trust boundaries, kernel and boot
-  hardening, network exposure, the limits of each boundary.
-- [Sandboxing](SANDBOXING.md): the nixpak sandboxes, what each can reach, their
-  limits and how to add one.
+- [Operations](OPERATIONS.md): re-enrolling the TPM after a firmware or
+  Secure Boot change, and commands to check the live system.
 - [Backups](BACKUPS.md): what is backed up, how to check it and how to restore.
 - [Secrets](SECRETS.md): sops-nix, the private secrets repository, the age key,
   editing secrets and adding a host.

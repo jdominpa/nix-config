@@ -28,7 +28,9 @@
         ];
         extraConfig = ''
           # Adjust the clock only when three sources agree, and never use one
-          # that is not authenticated.
+          # that is not authenticated. Where outgoing TCP 4460 (NTS key
+          # exchange) is blocked, or the hardware clock is months off, fewer
+          # than three answer and the clock is not synchronised.
           minsources 3
           authselectmode require
 
