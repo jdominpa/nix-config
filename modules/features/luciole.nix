@@ -48,7 +48,7 @@
           ];
         };
         # Luciole reads its config from `$XDG_CONFIG_HOME`
-        home.configFile."luciole/config.toml" = lib.mkIf (cfg.settings != { }) {
+        home.files.".config/luciole/config.toml" = lib.mkIf (cfg.settings != { }) {
           # Validated with `luciole config validate` at build time
           source = import "${inputs.luciole}/nix/config_file.nix" {
             inherit pkgs;

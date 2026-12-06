@@ -17,7 +17,7 @@
       secrets
       secure-boot
       ssh
-      user
+      users
     ];
   };
 
@@ -32,7 +32,7 @@
       power-profiles
       secrets
       ssh
-      user
+      users
     ];
   };
 }

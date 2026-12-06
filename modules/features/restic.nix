@@ -1,10 +1,8 @@
 {
-  config,
   lib,
   ...
 }:
 let
-  inherit (config.user) username homeDirectory;
   box = "u712081";
   storagebox = "${box}.your-storagebox.de";
   subAccount = "${box}-sub1";
@@ -69,6 +67,7 @@ in
   flake.modules.nixos.restic =
     { config, pkgs, ... }:
     let
+      user = config.users.primaryUser;
       secrets = secretsForConfig config;
       ping = mkPing pkgs secrets.healthcheckFile;
     in
@@ -78,10 +77,10 @@ in
         sshSettings
       ];
       services.restic.backups.storagebox = {
-        user = username;
+        inherit user;
         inherit exclude repository;
         inherit (secrets) passwordFile;
-        paths = pathsForHome homeDirectory.linux;
+        paths = pathsForHome config.users.users.${user}.home;
         extraOptions = [ "sftp.args='${sftpArgsForKey secrets.sshKey}'" ];
         extraBackupArgs = [ retryLock ];
         checkOpts = [
@@ -118,7 +117,7 @@ in
     }:
     let
       secrets = secretsForConfig config;
-      home = homeDirectory.darwin;
+      inherit (config.users.users.${config.users.primaryUser}) home;
       logFile = "${home}/Library/Logs/restic-backups-storagebox.log";
       ping = mkPing pkgs secrets.healthcheckFile;
       # `-o sftp.args` mirrors `extraOptions` in the nixos module.

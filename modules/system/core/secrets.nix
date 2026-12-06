@@ -1,19 +1,18 @@
 {
-  config,
   inputs,
   lib,
   ...
 }:
 let
-  inherit (config.user) username homeDirectory;
   # Each host decrypts its own file of the private `secrets` input with the one
-  # personal age key, kept where the `sops` CLI looks for it by default on each
-  # platform, so editing works without any environment variable. See
-  # docs/SECRETS.md for the key, the layout of the secrets repository and the
-  # bootstrap.
+  # personal age key, kept in the primary user's home where the `sops` CLI looks
+  # for it by default on each platform.
   sharedSettings =
-    keyFile:
+    keyFileInHome:
     { config, ... }:
+    let
+      user = config.users.primaryUser;
+    in
     {
       options.secretPresets = lib.mkOption {
         type = lib.types.attrsOf (lib.types.attrsOf lib.types.str);
@@ -26,7 +25,7 @@ let
           };
           # Read by the user: services that run as the user, and the user
           userReadable = {
-            owner = username;
+            owner = user;
             mode = "0400";
           };
         };
@@ -37,7 +36,7 @@ let
         sops = {
           defaultSopsFile = "${inputs.secrets}/${config.networking.hostName}.yaml";
           age = {
-            inherit keyFile;
+            keyFile = "${config.users.users.${user}.home}/${keyFileInHome}";
             # Only the key above, not keys derived from the SSH host keys
             sshKeyPaths = [ ];
           };
@@ -50,7 +49,7 @@ in
   flake.modules.nixos.secrets = {
     imports = [
       inputs.sops-nix.nixosModules.sops
-      (sharedSettings "${homeDirectory.linux}/.config/sops/age/keys.txt")
+      (sharedSettings ".config/sops/age/keys.txt")
     ];
     fileSystems."/home".neededForBoot = true;
   };
@@ -58,7 +57,7 @@ in
   flake.modules.darwin.secrets = {
     imports = [
       inputs.sops-nix.darwinModules.sops
-      (sharedSettings "${homeDirectory.darwin}/Library/Application Support/sops/age/keys.txt")
+      (sharedSettings "Library/Application Support/sops/age/keys.txt")
     ];
   };
 }

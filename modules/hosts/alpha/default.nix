@@ -1,12 +1,10 @@
 {
-  config,
   inputs,
   self,
   ...
 }:
 let
   hostName = "alpha";
-  home = config.user.homeDirectory.linux;
 in
 {
   flake.nixosConfigurations.${hostName} = inputs.nixpkgs.lib.nixosSystem {
@@ -16,6 +14,9 @@ in
 
   flake.modules.nixos.${hostName} =
     { config, pkgs, ... }:
+    let
+      inherit (config.users.users.${config.users.primaryUser}) home;
+    in
     {
       imports = [
         inputs.nixos-hardware.nixosModules.common-cpu-intel
@@ -29,6 +30,7 @@ in
         discord
         emacs
         git
+        jdominpa
         kitty
         latex
         restic
@@ -36,6 +38,8 @@ in
         steam
         zsh
       ]);
+
+      users.primaryUser = "jdominpa";
 
       # Niri monitor setup
       wrappers.niri.settings.outputs = {
@@ -95,7 +99,7 @@ in
         };
         folders = {
           Documents = {
-            path = config.userDirs.dirs.documents;
+            path = "${home}/${config.userDirs.dirs.documents}";
             versioning = {
               type = "staggered";
               params.maxAge = "2592000"; # 30 days, in seconds
@@ -106,7 +110,7 @@ in
             ];
           };
           Pictures = {
-            path = config.userDirs.dirs.pictures;
+            path = "${home}/${config.userDirs.dirs.pictures}";
             versioning = {
               type = "trashcan";
               params.cleanoutDays = "30";

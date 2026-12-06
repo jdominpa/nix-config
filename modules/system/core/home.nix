@@ -1,7 +1,5 @@
-{ config, lib, ... }:
+{ lib, ... }:
 let
-  inherit (config.user) username homeDirectory;
-
   xdgVariables = {
     XDG_CACHE_HOME = "$HOME/.cache";
     XDG_CONFIG_HOME = "$HOME/.config";
@@ -55,9 +53,10 @@ let
       '';
     };
 
-  # Options and manifest
-  common =
-    home:
+  # Options, and a manifest for every user the predicate `hasHome` accepts, with
+  # the files of the host and the user's own.
+  homeModule =
+    hasHome:
     {
       config,
       lib,
@@ -65,7 +64,6 @@ let
       ...
     }:
     let
-      cfg = config.home;
       fileType = lib.types.attrsOf (
         lib.types.submodule (
           { name, config, ... }:
@@ -88,41 +86,63 @@ let
           }
         )
       );
-      links =
-        lib.mapAttrs' (path: file: lib.nameValuePair "${home}/${path}" file.source) cfg.file
-        // lib.mapAttrs' (
-          path: file: lib.nameValuePair "${home}/.config/${path}" file.source
-        ) cfg.configFile;
+      usersWithHome = lib.filterAttrs (_: hasHome) config.users.users;
+      linksOf =
+        user:
+        lib.mapAttrs' (path: file: lib.nameValuePair "${user.home}/${path}" file.source) (
+          # The user's own files win over the host's
+          config.home.files // user.files
+        );
     in
     {
-      options.home = {
-        file = lib.mkOption {
-          type = fileType;
-          default = { };
-          description = "Files to link into the home directory, by path relative to it.";
+      options = {
+        home = {
+          files = lib.mkOption {
+            type = fileType;
+            default = { };
+            description = "Files to link into the home directory of every user, by path relative to it.";
+          };
+          manifests = lib.mkOption {
+            type = lib.types.attrsOf lib.types.package;
+            readOnly = true;
+            internal = true;
+            description = ''
+              Attribute set of manifests, one for each user with a home
+              directory. Each manifest is a file composed of `path<TAB>target`
+              lines indicating the files to link for that user.
+            '';
+          };
         };
-        configFile = lib.mkOption {
-          type = fileType;
-          default = { };
-          description = "Files to link into `~/.config`, by path relative to it.";
-        };
-        manifest = lib.mkOption {
-          type = lib.types.package;
-          readOnly = true;
-          internal = true;
-          description = "The `path<TAB>target` lines of the files to link.";
+        users.users = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options.files = lib.mkOption {
+                type = fileType;
+                default = { };
+                description = "Files to link into this user's home directory, by path relative to it, besides `home.files`.";
+              };
+            }
+          );
         };
       };
 
       config = {
-        assertions = lib.mapAttrsToList (path: target: {
-          assertion = target != null;
-          message = "home: ${path} needs `text` or `source`";
-        }) links;
-
-        home.manifest = pkgs.writeText "home-files" (
-          lib.concatLines (lib.mapAttrsToList (path: target: "${path}\t${target}") links)
+        assertions = lib.concatLists (
+          lib.mapAttrsToList (
+            name: user:
+            lib.mapAttrsToList (path: target: {
+              assertion = target != null;
+              message = "home: ${path} of ${name} needs `text` or `source`";
+            }) (linksOf user)
+          ) usersWithHome
         );
+
+        home.manifests = lib.mapAttrs (
+          name: user:
+          pkgs.writeText "home-files-${name}" (
+            lib.concatLines (lib.mapAttrsToList (path: target: "${path}\t${target}") (linksOf user))
+          )
+        ) usersWithHome;
       };
     };
 
@@ -140,39 +160,51 @@ in
   flake.modules.nixos.home =
     { config, pkgs, ... }:
     {
-      imports = [ (common homeDirectory.linux) ];
+      imports = [ (homeModule (user: user.isNormalUser)) ];
 
       environment.sessionVariables = xdgVariables;
 
-      # Runs at boot, and again on a switch whenever the list of files changes,
-      # since the manifest is part of the command. A file in the way fails the
-      # unit.
-      systemd.services.home-files = {
-        description = "Link home.* files into $HOME";
-        wantedBy = [ "multi-user.target" ];
-        unitConfig.RequiresMountsFor = homeDirectory.linux;
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          User = username;
-          ExecStart = linkCommand pkgs homeDirectory.linux config.home.manifest;
-        };
-      };
+      # One unit per user. Runs at boot, and again on a switch whenever the list
+      # of files changes, since the manifest is part of the command. A file in
+      # the way fails the unit.
+      systemd.services = lib.mapAttrs' (
+        name: manifest:
+        let
+          inherit (config.users.users.${name}) home;
+        in
+        lib.nameValuePair "home-files-${name}" {
+          description = "Link the home files of ${name}";
+          wantedBy = [ "multi-user.target" ];
+          unitConfig.RequiresMountsFor = home;
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            User = name;
+            ExecStart = linkCommand pkgs home manifest;
+          };
+        }
+      ) config.home.manifests;
     };
 
   flake.modules.darwin.home =
     { config, pkgs, ... }:
     {
-      imports = [ (common homeDirectory.darwin) ];
+      # macOS has no flag for the accounts of people, but only theirs live in
+      # /Users. Service and build users have no home or one elsewhere.
+      imports = [ (homeModule (user: user.home != null && lib.hasPrefix "/Users/" user.home)) ];
 
       environment.variables = xdgVariables;
 
       # A file in the way only warns, since a failure here would stop the
       # activation halfway.
-      system.activationScripts.postActivation.text = ''
-        echo "linking files into the home directory..." >&2
-        /usr/bin/sudo -H -u ${username} -- ${linkCommand pkgs homeDirectory.darwin config.home.manifest} ||
-          echo "warning: some files were not linked into the home directory" >&2
-      '';
+      system.activationScripts.postActivation.text = lib.concatLines (
+        lib.mapAttrsToList (name: manifest: ''
+          echo "linking files into the home directory of ${name}..." >&2
+          /usr/bin/sudo -H -u ${lib.escapeShellArg name} -- ${
+            linkCommand pkgs config.users.users.${name}.home manifest
+          } ||
+            echo "warning: some files were not linked into the home directory of ${name}" >&2
+        '') config.home.manifests
+      );
     };
 }

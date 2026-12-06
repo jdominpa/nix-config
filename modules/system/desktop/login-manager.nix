@@ -1,15 +1,13 @@
 {
-  config,
-  ...
-}:
-{
-  flake.modules.nixos.login-manager = {
-    services = {
-      displayManager.noctalia-greeter.enable = true;
-      greetd.settings.initial_session = {
-        user = config.user.username;
-        command = "niri-session";
+  flake.modules.nixos.login-manager =
+    { config, ... }:
+    {
+      services = {
+        displayManager.noctalia-greeter.enable = true;
+        greetd.settings.initial_session = {
+          user = config.users.primaryUser;
+          command = "niri-session";
+        };
       };
     };
-  };
 }

@@ -24,6 +24,7 @@ in
       desktop
       emacs
       git
+      jdominpa
       kanata
       kitty
       latex
@@ -31,6 +32,8 @@ in
       syncthing
       zsh
     ];
+
+    users.primaryUser = "jdominpa";
 
     networking = {
       inherit hostName;

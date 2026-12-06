@@ -10,6 +10,8 @@ Every file under `modules/` is a flake-parts module, auto-imported by
 
 - `modules/features/` — per-program configuration (`emacs`, `niri`).
 - `modules/hosts/` — `alpha` (NixOS), `beta` (nix-darwin).
+- `modules/users/` — one module per person (`jdominpa`), imported by the hosts
+  they use. Each host sets `users.primaryUser`.
 - `modules/system/` — `core` and `desktop` system configuration.
 - `modules/flake-parts/` — flake-level wiring (formatting, dev shell).
 - `docs/` — notes on what the code cannot express: `BACKUPS.md`, `SECRETS.md`,

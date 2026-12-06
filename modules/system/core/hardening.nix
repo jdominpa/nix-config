@@ -1,13 +1,11 @@
 {
-  config,
-  ...
-}:
-let
-  inherit (config.user) username;
-in
-{
   flake.modules.nixos.hardening =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       blockModule = module: "install ${module} ${lib.getExe' pkgs.coreutils "false"}\n";
     in
@@ -248,16 +246,17 @@ in
         };
       };
 
-      # Only takes effect if sshd is enabled. Key-only logins for one user.
+      # Only takes effect if sshd is enabled. Key-only logins for the primary
+      # user.
       services.openssh.settings = {
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
-        AllowUsers = [ username ];
+        AllowUsers = [ config.users.primaryUser ];
       };
     };
 
-  flake.modules.darwin.hardening = {
+  flake.modules.darwin.hardening = { config, ... }: {
     # The built-in application firewall is off by default on macOS
     networking.applicationFirewall = {
       enable = true;
@@ -278,7 +277,7 @@ in
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
-      AllowUsers ${username}
+      AllowUsers ${config.users.primaryUser}
     '';
   };
 }

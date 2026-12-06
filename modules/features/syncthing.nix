@@ -1,28 +1,27 @@
 {
-  config,
-  ...
-}:
-let
-  inherit (config.user) username homeDirectory;
-in
-{
-  flake.modules.nixos.syncthing = {
-    services.syncthing = {
-      enable = true;
-      user = username;
-      group = "users";
-      configDir = "${homeDirectory.linux}/.config/syncthing";
-      dataDir = homeDirectory.linux;
-      openDefaultPorts = true;
-      overrideDevices = true;
-      overrideFolders = true;
-      settings.options = {
-        natEnabled = false;
-        urAccepted = -1;
-        crashReportingEnabled = false;
+  flake.modules.nixos.syncthing =
+    { config, ... }:
+    let
+      user = config.users.primaryUser;
+      inherit (config.users.users.${user}) home;
+    in
+    {
+      services.syncthing = {
+        enable = true;
+        inherit user;
+        group = "users";
+        configDir = "${home}/.config/syncthing";
+        dataDir = home;
+        openDefaultPorts = true;
+        overrideDevices = true;
+        overrideFolders = true;
+        settings.options = {
+          natEnabled = false;
+          urAccepted = -1;
+          crashReportingEnabled = false;
+        };
       };
     };
-  };
 
   flake.modules.darwin.syncthing = { config, ... }: {
     assertions = [

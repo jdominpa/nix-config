@@ -1,11 +1,7 @@
 {
-  config,
   self,
   ...
 }:
-let
-  inherit (config.user) homeDirectory;
-in
 {
   flake.modules.nixos.noctalia =
     { pkgs, ... }:
@@ -103,7 +99,7 @@ in
             "niri"
           ];
         };
-        wallpaper.directory = "${homeDirectory.linux}/Pictures/Wallpapers";
+        wallpaper.directory = "~/Pictures/Wallpapers";
         widget = {
           bluetooth = {
             hide_when_no_connected_device = true;

@@ -171,7 +171,8 @@ sysadminctl -screenLock status
 
 1. Copy an existing host directory under `modules/hosts/` (`alpha` for NixOS,
    `beta` for macOS) and change `hostName`.
-2. Adjust the module list in its `default.nix`.
+2. Adjust the module list in its `default.nix`, including the users under
+   `modules/users/` the host needs, and set `users.primaryUser`.
 3. NixOS: set `device` in `disko.nix`, and replace `hardware.nix` with the
    output of `nixos-generate-config` (step 3 above).
 4. Add its secrets file ([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
