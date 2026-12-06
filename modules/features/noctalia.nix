@@ -96,6 +96,7 @@ in
         theme = {
           source = "wallpaper";
           templates.builtin_ids = [
+            "btop"
             "gtk3"
             "gtk4"
             "luciole"
