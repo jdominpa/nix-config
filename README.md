@@ -45,7 +45,7 @@ Identify the system disk with `ls -l /dev/disk/by-id/` and set `device` in the
 host's `disko.nix` to the disk's `/dev/disk/by-id/` path. Then, format it:
 
 ```bash
-sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
+sudo nix --experimental-features "nix-command flakes" run --inputs-from /tmp/nix-config disko -- \
   --mode destroy,format,mount \
   --flake /tmp/nix-config#<hostname>
 ```
