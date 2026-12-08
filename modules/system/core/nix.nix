@@ -68,12 +68,7 @@ in
     { system, ... }:
     let
       nixpkgsConfig.allowUnfree = true;
-      nixpkgsOverlays = [
-        inputs.emacs-overlay.overlays.package
-        (final: _prev: {
-          stable = inputs.nixpkgs-stable.legacyPackages.${final.stdenv.hostPlatform.system};
-        })
-      ];
+      nixpkgsOverlays = [ inputs.emacs-overlay.overlays.package ];
     in
     {
       _module.args.pkgs = import inputs.nixpkgs {
