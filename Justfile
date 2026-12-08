@@ -1,4 +1,10 @@
 #
+# Variables
+#
+
+flake_root := justfile_directory()
+
+#
 #  Common commands (suitable for all machines)
 #
 
@@ -41,7 +47,7 @@ fmt:
 # Run the installed Emacs with its configuration read from this checkout instead of the nix store
 [group('emacs')]
 emacs-dev *FLAGS:
-    EMACS_CONFIG_DIRECTORY="{{justfile_directory()}}/modules/features/emacs/config/" \
+    EMACS_CONFIG_DIRECTORY="{{flake_root}}/modules/features/emacs/config/" \
         emacs {{FLAGS}}
 
 # Nix Store can contains corrupted entries if the nix store object has been
@@ -70,7 +76,7 @@ repair-store *paths:
 [group('NixOS')]
 switch hostname=`hostname` *FLAGS:
     nixos-rebuild switch --sudo \
-        --flake "{{justfile_directory()}}#{{hostname}}" {{FLAGS}}
+        --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
 
 #
 #  Darwin related commands
@@ -91,10 +97,10 @@ switch hostname=`hostname` *FLAGS:
     if ! command -v darwin-rebuild 2>&1 >/dev/null; then
         sudo nix run nix-darwin/master#darwin-rebuild \
             --extra-experimental-features "nix-command flakes" \
-            -- switch --flake "{{justfile_directory()}}#{{hostname}}" {{FLAGS}}
+            -- switch --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
     else
         sudo darwin-rebuild switch \
-            --flake "{{justfile_directory()}}#{{hostname}}" {{FLAGS}}
+            --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
     fi
 
 # Reset launchpad to force it to reindex Applications
