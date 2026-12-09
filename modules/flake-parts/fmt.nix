@@ -16,8 +16,9 @@
         programs = {
           deadnix.enable = true;
           nixfmt.enable = true;
-          shfmt.enable = true;
           statix.enable = true;
+          shfmt.enable = true;
+          just.enable = true;
         };
         settings = {
           excludes = [
