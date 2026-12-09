@@ -4,6 +4,11 @@
 
 flake_root := justfile_directory()
 
+# The installed `nh` is the configured wrapper. On a machine that does not have
+# it yet, run the same wrapper from this flake.
+nix_cmd := 'nix --extra-experimental-features "nix-command flakes"'
+nh := if `command -v nh || true` != "" { "nh" } else { nix_cmd + " run " + quote(flake_root + "#nh") + " --" }
+
 #
 #  Common commands (suitable for all machines)
 #
@@ -18,7 +23,7 @@ check-untracked-files:
     set -euo pipefail
     # Run `mapfile` in this shell, not a subshell, so `files` survives the pipe
     shopt -s lastpipe
-    git ls-files --others --exclude-standard "{{flake_root}}/modules" | mapfile -t files
+    git ls-files --others --exclude-standard "{{ flake_root }}/modules" | mapfile -t files
     red= reset=
     if [[ -t 2 && -z ${NO_COLOR:-} && ${TERM:-} != "dumb" ]]; then
         red=$'\e[31;1m' reset=$'\e[0m'
@@ -34,7 +39,7 @@ check-untracked-files:
 # Update flake inputs (all of them if none are specified)
 [group('nix')]
 update *INPUTS:
-    nix flake update --commit-lock-file {{INPUTS}}
+    nix flake update --commit-lock-file {{ INPUTS }}
 
 # List all generations of the system profile
 [group('nix')]
@@ -46,17 +51,18 @@ history:
 repl:
     nix repl -f flake:nixpkgs
 
-# Delete generations older than 7 days and garbage collect the nix store
+# Delete old generations and garbage collect the nix store, keeping at least the
+# last 5 generations and anything from the last 7 days
 [group('nix')]
 gc:
-    sudo nix-collect-garbage --delete-older-than 7d
+    {{ nh }} clean all --keep 5 --keep-since 7d
 
 # Check whether the flake evaluates.
 [group('nix')]
 check *FLAGS: check-untracked-files
     nix flake check --all-systems \
         --no-update-lock-file --no-write-lock-file \
-        {{FLAGS}}
+        {{ FLAGS }}
 
 # Format the nix files in this repo
 [group('nix')]
@@ -66,8 +72,8 @@ fmt:
 # Run the installed Emacs with its configuration read from this checkout instead of the nix store
 [group('emacs')]
 emacs-dev *FLAGS:
-    EMACS_CONFIG_DIRECTORY="{{flake_root}}/modules/features/emacs/config/" \
-        emacs {{FLAGS}}
+    EMACS_CONFIG_DIRECTORY="{{ flake_root }}/modules/features/emacs/config/" \
+        emacs {{ FLAGS }}
 
 # Nix Store can contains corrupted entries if the nix store object has been
 # modified unexpectedly. This command will verify all the store entries, and we
@@ -81,50 +87,43 @@ verify-store:
 # Repair Nix Store Objects
 [group('nix')]
 repair-store *paths:
-    nix store repair {{paths}}
+    nix store repair {{ paths }}
 
 #
 #  NixOS Desktop related commands
 #
 
-# Evaluates as the user, whose SSH agent can fetch the private `secrets` input,
-# and uses sudo only to activate.
+# Rollback configuration
+[group('NixOS')]
+[linux]
+rollback:
+    {{ nh }} os rollback
 
 # Rebuild and switch the specified NixOS configuration
-[linux]
 [group('NixOS')]
+[linux]
 switch hostname=`hostname` *FLAGS: check-untracked-files
-    nixos-rebuild switch --sudo \
-        --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
+    {{ nh }} os switch {{ quote(flake_root) }} -H {{ hostname }} {{ FLAGS }}
 
 #
 #  Darwin related commands
 #
 
 # Rollback configuration
-[macos]
 [group('Darwin')]
+[macos]
 rollback:
     darwin-rebuild --rollback
 
 # Rebuild and switch the specified Darwin configuration
-[macos]
 [group('Darwin')]
+[macos]
 switch hostname=`hostname` *FLAGS: check-untracked-files
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if ! command -v darwin-rebuild 2>&1 >/dev/null; then
-        sudo nix run nix-darwin/master#darwin-rebuild \
-            --extra-experimental-features "nix-command flakes" \
-            -- switch --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
-    else
-        sudo darwin-rebuild switch \
-            --flake "{{flake_root}}#{{hostname}}" {{FLAGS}}
-    fi
+    {{ nh }} darwin switch {{ quote(flake_root) }} -H {{ hostname }} {{ FLAGS }}
 
 # Reset launchpad to force it to reindex Applications
-[macos]
 [group('Darwin')]
+[macos]
 reset-launchpad:
     defaults write com.apple.dock ResetLaunchPad -bool true
     killall Dock

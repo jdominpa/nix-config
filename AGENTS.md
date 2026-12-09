@@ -8,11 +8,17 @@ to add a new host.
 Every file under `modules/` is a flake-parts module, auto-imported by
 `import-tree`. There is no central list to update when adding a file.
 
-- `modules/features/` — per-program configuration (`emacs`, `niri`).
+- `modules/features/` — self-contained units: a program or service with its
+  configuration (`emacs`, `niri`, `restic`). Every wrapper
+  (`flake.wrappers.*`) is defined here. A feature stays here even when a
+  `system/` module imports it, as `desktop` imports `niri` and `nix` imports
+  `nh`.
 - `modules/hosts/` — `alpha` (NixOS), `beta` (nix-darwin).
 - `modules/users/` — one module per person (`jdominpa`), imported by the hosts
   they use. Each host sets `users.primaryUser`.
-- `modules/system/` — `core` and `desktop` system configuration.
+- `modules/system/` — `core` and `desktop`: the base machine, built from
+  settings that are not programs (the nix daemon, boot, hardening, locale,
+  users) and from the features they import.
 - `modules/flake-parts/` — flake-level wiring (formatting, dev shell).
 - `docs/` — notes on what the code cannot express: `BACKUPS.md`, `SECRETS.md`,
   `OPERATIONS.md` and `WORKAROUNDS.md`. See "Documentation" below.

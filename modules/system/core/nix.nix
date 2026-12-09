@@ -1,5 +1,6 @@
 {
   inputs,
+  self,
   withSystem,
   ...
 }:
@@ -22,45 +23,31 @@ let
 in
 {
   flake.modules.nixos.nix = {
-    imports = [ sharedSettings ];
-    nix = {
-      settings = {
-        auto-optimise-store = true;
-        # Only wheel may talk to the nix daemon
-        allowed-users = [ "@wheel" ];
-      };
-      gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 7d";
-      };
+    imports = [
+      sharedSettings
+      self.modules.nixos.nh # automatic GC is handled by `nh`
+    ];
+    nix.settings = {
+      auto-optimise-store = true;
+      # Only wheel may talk to the nix daemon
+      allowed-users = [ "@wheel" ];
     };
   };
 
   flake.modules.darwin.nix = {
-    imports = [ sharedSettings ];
-    nix = {
-      gc = {
-        automatic = true;
-        interval = [
-          {
-            Weekday = 1;
-            Hour = 10;
-            Minute = 0;
-          }
-        ];
-        options = "--delete-older-than 7d";
-      };
-      optimise = {
-        automatic = true;
-        interval = [
-          {
-            Weekday = 1;
-            Hour = 10;
-            Minute = 0;
-          }
-        ];
-      };
+    imports = [
+      sharedSettings
+      self.modules.darwin.nh # automatic GC is handled by `nh`, same as nixos
+    ];
+    nix.optimise = {
+      automatic = true;
+      interval = [
+        {
+          Weekday = 1;
+          Hour = 10;
+          Minute = 0;
+        }
+      ];
     };
   };
 
