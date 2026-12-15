@@ -404,11 +404,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797357297,
-        "narHash": "sha256-kyWJgIxztPgGSJWnKHvij98Nh1P1lUkdDQrnywj64j0=",
+        "lastModified": 1797360133,
+        "narHash": "sha256-YgsPngQw6vYT0RVRPkzoNN8QSoi+XlUIW2bJyPE3sSo=",
         "ref": "refs/heads/master",
-        "rev": "8dc0ad9c357508434657823d4ca1c23209a23109",
-        "revCount": 5,
+        "rev": "2d1ddb4cb6d0772b05eb2b482b159c1f6707f1ec",
+        "revCount": 6,
         "type": "git",
         "url": "ssh://git@github.com/jdominpa/nix-secrets.git"
       },
