@@ -13,7 +13,7 @@ let
         example = "alice";
         description = ''
           Admin user of the host, and the user of the services that serve one
-          person (syncthing, restic, the sops key, autologin, SSH logins).
+          person (syncthing, restic, autologin, SSH logins).
         '';
       };
       users = lib.mkOption {

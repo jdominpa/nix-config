@@ -4,11 +4,7 @@
   ...
 }:
 let
-  # Each host decrypts its own file of the private `secrets` input with the one
-  # personal age key, kept in the primary user's home where the `sops` CLI looks
-  # for it by default on each platform.
   sharedSettings =
-    keyFileInHome:
     { config, ... }:
     let
       user = config.users.primaryUser;
@@ -36,7 +32,7 @@ let
         sops = {
           defaultSopsFile = "${inputs.secrets}/${config.networking.hostName}.yaml";
           age = {
-            keyFile = "${config.users.users.${user}.home}/${keyFileInHome}";
+            keyFile = "/var/lib/sops-nix/key.txt";
             # Only the key above, not keys derived from the SSH host keys
             sshKeyPaths = [ ];
           };
@@ -49,15 +45,14 @@ in
   flake.modules.nixos.secrets = {
     imports = [
       inputs.sops-nix.nixosModules.sops
-      (sharedSettings ".config/sops/age/keys.txt")
+      sharedSettings
     ];
-    fileSystems."/home".neededForBoot = true;
   };
 
   flake.modules.darwin.secrets = {
     imports = [
       inputs.sops-nix.darwinModules.sops
-      (sharedSettings "Library/Application Support/sops/age/keys.txt")
+      sharedSettings
     ];
   };
 }
