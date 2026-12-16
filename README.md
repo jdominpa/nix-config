@@ -33,7 +33,7 @@ git clone https://github.com/jdominpa/nix-config /tmp/nix-config
 
 The installer cannot fetch the private secrets repository: bring a clone to
 `/tmp/nix-secrets` (copied, or cloned over HTTPS with a GitHub token) and lock
-the flake to it. The age key is restored after the first login
+the flake to it. The host's age key is created after the first login
 ([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
 
 ```bash
@@ -136,9 +136,8 @@ For first time deployment, install
 [nix](https://nixos.org/download/#nix-install-macos) and
 [homebrew](https://brew.sh) manually. Then proceed as follows:
 
-Restore the personal age key to
-`~/Library/Application Support/sops/age/keys.txt` before the first switch,
-otherwise the secrets are not decrypted
+Create the host's age key and add the host to `nix-secrets` before the first
+switch, otherwise the secrets are not decrypted
 ([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
 
 ```bash

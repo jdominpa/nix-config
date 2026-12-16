@@ -5,45 +5,48 @@ managed with [sops-nix](https://github.com/Mic92/sops-nix), and stored in a
 separate **private repository**, `nix-secrets`, that this flake reads as its
 `secrets` input (`flake = false`).
 
-Every file is encrypted to a single personal age key. Each host keeps a copy of
-it at the path where the `sops` CLI looks for it by default, and decrypts its
-own file of the private repository with it:
-
-|Platform|Key file                                         |
-|--------|-------------------------------------------------|
-|NixOS   |`~/.config/sops/age/keys.txt`                    |
-|macOS   |`~/Library/Application Support/sops/age/keys.txt`|
-
 The files stay encrypted when fetched and in the `/nix/store`. sops-nix decrypts
 them at every activation into `/run/secrets`, which is in RAM (a tmpfs on NixOS,
 a RAM disk on macOS), so the plain values are never on disk. sops-nix also
-copies the age key there, as `/run/secrets.d/age-keys.txt`, readable by root
+copies the host's key there, as `/run/secrets.d/age-keys.txt`, readable by root
 only.
 
-The module [secrets.nix](../modules/system/core/secrets.nix), part of `core` on
-both hosts, configures `sops-nix`. The modules that use a secret declare it next
-to the code that reads it (for now only
-[restic.nix](../modules/features/restic.nix)).
+The module [secrets.nix](../modules/system/core/secrets.nix) configures
+`sops-nix`, and the modules that use a secret declare it next to the code that
+reads it.
 
-## Which keys go on a secret
+## Keys
 
-**Every file is encrypted to the personal key only** (recipients in `.sops.yaml`
-of `nix-secrets`). sops-nix and the `sops` CLI read the same key file.
+Each host has its own age key pair that decrypts the secrets in the host's file.
+The host key also decrypts any secrets shared with other hosts in shared files
+under `common/`, but never secrets of other hosts.
 
-- **One key, not one per host:** the key is on every machine where secrets are
-  edited, readable by any process of the user, so per-host keys would add steps
-  without narrowing anything. The tradeoff is that any process of the user can
-  decrypt every file.
-- **Per-host keys become worth it** for a host where secrets are not edited (a
-  server, a CI runner), for secrets some hosts must not read, or before the
-  first `rootOnly` secret, which otherwise protects only the decrypted file.
-  Per host: create a root-only key in `/var/lib/sops-nix/key.txt`, add it as a
-  recipient of the host's file, `sops updatekeys` it, and point
-  `sops.age.keyFile` at it.
-- **The private repository only hides the ciphertext.** With read access to it
-  and a leaked key, every past version can be decrypted.
-- No SSH keys: sshd is off (`sops.age.sshKeyPaths = [ ]`), and an SSH agent only
-  signs, it cannot decrypt.
+The admin key serves as a recovery key and is never stored in any host. It can
+decrypt and edit **every** and should only be loaded for a single command
+without writing it to a file.
+
+## Files and recipients
+
+|File                 |Recipients                         |
+|---------------------|-----------------------------------|
+|`<host>.yaml`        |admin, `<host>`                    |
+|`common/<topic>.yaml`|admin, only the hosts that read it |
+
+A secret goes in the host's file by default. A value that several hosts must
+share goes in a shared file named after its topic. A module reads a shared
+secret by naming the file:
+
+```nix
+sops.secrets."<name>" = config.secretPresets.rootOnly // {
+  sopsFile = "${inputs.secrets}/common/<topic>.yaml";
+};
+```
+
+To change recipients, edit `.sops.yaml` and then, with a key that can decrypt
+the file, run `sops updatekeys <file>` and `sops rotate -i <file>`. The rotation
+is needed when a recipient is removed: `updatekeys` keeps the data key, which
+the git history still holds wrapped to the removed key. Also change the values
+the removed key could read.
 
 ## Decrypted file permissions
 
@@ -69,79 +72,52 @@ secret is readable by any process of the user.
 
 ## Adding or updating secrets
 
-The host files hold nested keys, so a secret's name is the key path joined with
-`/`:
-
-```yaml
-example:
-  password: 1234
-  ssh-key: |
-    -----BEGIN OPENSSH PRIVATE KEY-----
-    ...
-    -----END OPENSSH PRIVATE KEY-----
-```
-
-Edit a host's secrets file with the `sops` CLI inside `nix-secrets`
-(`.sops.yaml` is looked up from the current directory). For a new host file the
-creation rule for its name picks the recipients:
+The `sops` command is needed to edit or add new secrets/files. To use sops
+temporarily run:
 
 ```sh
-cd ~/dev/nix-secrets
-nix run nixpkgs#sops <host>.yaml
-git commit -am "..." && git push
+nix shell nixpkgs#sops
 ```
 
-Then, in this repository, declare the secret in the module that needs it
-(`sops.secrets."<name>"`, set to one of the
-[presets](#decrypted-file-permissions)) and update `flake.lock`:
+On a host that already has its own key, the files it is a recipient of can be
+edited with:
 
 ```sh
-just update secrets
+sudo env PATH="$PATH" SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt sops <file>
 ```
 
-`flake.lock` pins `secrets`, so a new or changed value is invisible here until
-the lock moves. An edit therefore takes two commits, one in `nix-secrets` and a
-`flake.lock` bump here, then a switch on every host that reads the file.
+The admin key can be used in any host to edit any file with the command:
 
-## Deploying secrets
+```sh
+read -rs key; SOPS_AGE_KEY="$key" sops <file>; unset key
+```
 
-`modules/system/core/secrets.nix` imports the sops-nix module of each platform
-and points it at the host's file and key. On NixOS it also sets
-`fileSystems."/home".neededForBoot = true`, since secrets are decrypted at boot
-before the other file systems are mounted, and the key is on `/home`.
-
-Evaluation fetches `nix-secrets` over SSH. On NixOS, `just switch` evaluates as
-the user (`nixos-rebuild --sudo`); while on macOS, `darwin-rebuild` runs as root
-and fetches it too.
+After commiting and pushing, run `just update secrets` in this repository and
+declare the secret in the module that needs it. `flake.lock` pins `secrets`, so
+a new or changed value is invisible here until the lock moves.
 
 ## Adding a new host
 
 Installing the system itself, including how the installer gets the private
-repository, is in the [README.md](../README.md#deployment).
+repository, is documented in the [README.md](../README.md#deployment).
 
-1. **Add the personal key** from its recovery copy to the key file of the
-   platform:
+1. **Create the host key** on the host:
 
    ```sh
-   # NixOS
-   install -d -m 700 ~/.config/sops/age
-   # silent prompt, never world-readable
-   read -rs key && (umask 077; printf '%s\n' "$key" > ~/.config/sops/age/keys.txt); unset key
-
-   # macOS
-   install -d -m 700 "$HOME/Library/Application Support/sops/age"
-   # silent prompt, never world-readable
-   read -rs key && (umask 077; printf '%s\n' "$key" > "$HOME/Library/Application Support/sops/age/keys.txt"); unset key
+   sudo install -d -m 700 /var/lib/sops-nix
+   sudo env PATH="$PATH" sh -c 'umask 077; age-keygen -o /var/lib/sops-nix/key.txt'
+   sudo env PATH="$PATH" age-keygen -y /var/lib/sops-nix/key.txt   # public key
    ```
 
-   Check that the mode is `600` with `stat -c %a`.
+   No recovery copy is needed: a lost host key is replaced, and the admin key
+   re-encrypts the file to the new one.
 
-2. **Add the host's file** in `nix-secrets`: add `<host>` to the `path_regex` of
-   `.sops.yaml`, create `<host>.yaml` with `sops` (see [Adding or updating
-   secrets](#adding-or-updating-secrets)), commit and push. Any machine with the
-   key can do this, also before the host is installed.
+2. **Add the host's file** in `nix-secrets`: add the public key under `keys` in
+   `.sops.yaml` and a creation rule `^<host>\.yaml$` with `*admin` and the host,
+   then create `<host>.yaml` with `sops` (see [Adding or updating
+   secrets](#adding-or-updating-secrets)). Lastly, commit and push the changes.
 
-3. **Update the input and switch**, here:
+3. **Update the input and switch** in this repository:
 
    ```sh
    just update secrets
@@ -154,31 +130,21 @@ generation.
 
 ## A host is lost or compromised
 
-The host held the personal key, so assume every file is exposed, not only the
-host's own:
+Its key exposes its own file and the shared files it is a recipient of, nothing
+else:
 
-1. Create a new personal key, replace the recipient in `.sops.yaml`, re-encrypt
-   every file with `sops updatekeys`, commit and push, and copy the new key to
-   the hosts you keep. Update its recovery copy.
-2. Delete the lost host's file and its name from `.sops.yaml`. This stops
-   nothing on its own: the old ciphertext is in the git history, and the old key
-   can decrypt it.
-3. Rotate every secret in the repository, starting with the lost host's.
+1. Remove the host from `.sops.yaml`, its key, its rule and its entry in every
+   shared rule. For each shared file it was on, [change the
+   recipients](#files-and-recipients) and the values.
+2. Delete the host's file. This stops nothing on its own: the old ciphertext is
+   in the git history, and the old key can decrypt it.
+3. Rotate every secret the host could read, starting with its own (for the
+   backup credentials, see [BACKUPS.md](BACKUPS.md)).
 
-## Troubleshooting
+To reinstall the same host, create a new host key and give it the old file with
+the admin key: replace the host's public key in `.sops.yaml`, then
+`sops updatekeys` and `sops rotate -i`.
 
-- **The switch fails fetching `secrets`:** check `ssh -T git@github.com`, or
-  pass `--override-input secrets path:<clone>`.
-- **Decryption fails during activation:** read the output of the switch. Check
-  that the key file of the platform exists and that its public half (`age-keygen
-  -y`) is among the `age` recipients listed at the bottom of `<host>.yaml`.
-  After a reboot on NixOS, also check that `/home` was mounted in the initrd
-  (`journalctl -b | grep -i sops`).
-- **macOS, after a boot:** the `sops-install-secrets` daemon's output is
-  discarded; `launchctl print system/org.nixos.sops-install-secrets` shows its
-  `last exit code`.
-- **The build fails with `the key '...' cannot be found`:** a module declares a
-  secret that is not in the host's file.
-- **A secret is missing in `/run/secrets`:** it is not declared in a module, or
-  the switch has not run since the lock was bumped. `ls -l /run/secrets/…` shows
-  the owner and mode.
+**If the admin key leaks**, every file is exposed. Create a new admin key,
+replace it in `.sops.yaml`, `updatekeys` and `rotate -i` every file, and rotate
+every secret. Each host can do this for its own file with its host key.
