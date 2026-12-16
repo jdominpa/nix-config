@@ -24,28 +24,42 @@ USB drive following the instructions in
 [Section 2.4.1 "Booting from a USB flash drive"](https://nixos.org/manual/nixos/stable/index.html#sec-booting-from-usb)
 of the NixOS manual. Then, boot the machine from the USB drive.
 
-#### 2. Format the disk
+#### 2. Setup the installation environment
+
+Open a root shell.
 
 ```bash
-# Clone this flake
-git clone https://github.com/jdominpa/nix-config /tmp/nix-config
+sudo -i
 ```
 
-The installer cannot fetch the private secrets repository: bring a clone to
-`/tmp/nix-secrets` (copied, or cloned over HTTPS with a GitHub token) and lock
-the flake to it. The host's age key is created after the first login
-([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
+The flake reads the private `nix-secrets` repository, which the installer cannot
+access. Create a fine-grained GitHub token that can only read `nix-secrets`
+(Contents: read-only) and expires in a day, and give it to `nix`. Revoke it once
+the installation is done.
 
 ```bash
-nix --experimental-features "nix-command flakes" flake lock /tmp/nix-config \
-  --override-input secrets path:/tmp/nix-secrets
+export NIX_CONFIG="experimental-features = nix-command flakes
+access-tokens = github.com=<token>"
+```
+
+The host's age key is created after the first login
+([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
+
+#### 3. Format the disk
+
+`access-tokens` only applies to `github:` inputs, so lock the secrets input to
+one. Step 4 undoes this change.
+
+```bash
+git clone https://github.com/jdominpa/nix-config /tmp/nix-config
+nix flake lock /tmp/nix-config --override-input secrets github:jdominpa/nix-secrets
 ```
 
 Identify the system disk with `ls -l /dev/disk/by-id/` and set `device` in the
 host's `disko.nix` to the disk's `/dev/disk/by-id/` path. Then, format it:
 
 ```bash
-sudo nix --experimental-features "nix-command flakes" run --inputs-from /tmp/nix-config disko -- \
+nix run --inputs-from /tmp/nix-config disko -- \
   --mode destroy,format,mount \
   --flake /tmp/nix-config#<hostname>
 ```
@@ -53,43 +67,43 @@ sudo nix --experimental-features "nix-command flakes" run --inputs-from /tmp/nix
 This formats every disk in the host's `disko.nix`. To format one disk only, use
 `#<hostname>-<disk>`.
 
-#### 3. Generate hardware configuration
+#### 4. Generate hardware configuration
 
 Generate it without file systems (disko manages those) and copy it into the
 host's `hardware.nix`:
 
 ```bash
-sudo nixos-generate-config --no-filesystems --root /mnt
+nixos-generate-config --no-filesystems --root /mnt
 ```
 
-#### 4. Install NixOS
+#### 5. Install NixOS
 
 Since every NixOS host uses Secure Boot and signs its boot files during the
 installation, the signing keys have to be in place before `nixos-install` runs.
 
 ```bash
 # Create the Secure Boot keys and copy them to the new system
-sudo nix --experimental-features "nix-command flakes" run nixpkgs#sbctl -- create-keys
-sudo mkdir -p /mnt/var/lib
-sudo cp -a /var/lib/sbctl /mnt/var/lib/
+nix run nixpkgs#sbctl -- create-keys
+mkdir -p /mnt/var/lib
+cp -a /var/lib/sbctl /mnt/var/lib/
 
 # Install NixOS with <hostname> configuration
-sudo nixos-install --flake /tmp/nix-config#<hostname> --root /mnt
+nixos-install --flake /tmp/nix-config#<hostname> --root /mnt
 
 # Set user password for any users defined in the configuration
-sudo nixos-enter --root /mnt -c 'passwd <username>'
+nixos-enter --root /mnt -c 'passwd <username>'
 
 # Undo the lock file change from step 2, then copy the flake (with the
 # hardware.nix changes) to the machine's filesystem
 git -C /tmp/nix-config checkout flake.lock
-sudo cp -r /tmp/nix-config /mnt/etc/nixos/nix-config
+cp -r /tmp/nix-config /mnt/etc/nixos/nix-config
 
 # Unmount and reboot
-sudo umount -R /mnt
+umount -R /mnt
 reboot
 ```
 
-#### 5. Enable Secure Boot
+#### 6. Enable Secure Boot
 
 Secure Boot is provided by
 [lanzaboote](https://github.com/nix-community/lanzaboote), which the
@@ -98,7 +112,6 @@ boot files are signed, but the firmware does not know the keys yet.
 
 1. Check that the boot files are signed. Only the kernel images under
    `/boot/EFI/nixos` are expected to be reported as not signed.
-
    ```bash
    sudo sbctl verify
    ```
