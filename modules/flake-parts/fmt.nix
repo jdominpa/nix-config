@@ -19,6 +19,16 @@
           statix.enable = true;
           shfmt.enable = true;
           just.enable = true;
+          mdformat = {
+            enable = true;
+            # Tables and other GitHub-flavoured Markdown extensions
+            plugins = ps: [ ps.mdformat-gfm ];
+            settings = {
+              wrap = 80;
+              # Number ordered lists 1, 2, 3 rather than 1, 1, 1
+              number = true;
+            };
+          };
         };
         settings = {
           excludes = [
