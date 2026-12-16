@@ -20,8 +20,9 @@ let
           hunspellDicts.es-es
         ];
         variables = {
-          EDITOR = "emacsclient --alternate-editor='emacs' -t";
-          VISUAL = "emacsclient --alternate-editor='emacs' -c";
+          ALTERNATE_EDITOR = "emacs";
+          EDITOR = "emacsclient -t";
+          VISUAL = "emacsclient -r";
         };
       };
     };

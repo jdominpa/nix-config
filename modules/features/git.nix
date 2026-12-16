@@ -46,7 +46,6 @@ in
         # repository with broken history use:
         # `git -c transfer.fsckObjects=false clone ...`
         transfer.fsckObjects = true;
-        core.editor = "emacsclient -r";
         # GIT_CONFIG_GLOBAL replaces ~/.gitconfig entirely and it is read-only.
         # This keeps an option for per-machine settings
         include.path = [
