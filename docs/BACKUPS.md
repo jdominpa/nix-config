@@ -7,25 +7,25 @@ Hetzner Storage Box. On `alpha`, btrbk also keeps local snapshots of `/home`
 
 ## What protects against what
 
-|Threat                                      |Defence                                                                                                                   |
-|--------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-|Accidental deletion, bad edit               |btrbk snapshots of `/home` on `alpha` (hourly, up to 4 weeks); restic snapshots (7 daily, 5 weekly, 12 monthly per host)  |
-|Disk or host loss                           |restic: encrypted copies on the Storage Box. A failed system disk on `alpha` also leaves the btrbk copies on the data disk|
-|A compromised Storage Box                   |Client-side encryption: the box only holds ciphertext                                                                     |
-|A compromised device deleting the repository|Automatic Storage Box snapshots of the whole box, managed only in the Hetzner Console, not over SSH                       |
-|A backup that fails or silently stops       |healthchecks.io alerts when a success ping is missing; `restic check` re-reads data on every run                          |
+| Threat                                       | Defence                                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Accidental deletion, bad edit                | btrbk snapshots of `/home` on `alpha` (hourly, up to 4 weeks); restic snapshots (7 daily, 5 weekly, 12 monthly per host)   |
+| Disk or host loss                            | restic: encrypted copies on the Storage Box. A failed system disk on `alpha` also leaves the btrbk copies on the data disk |
+| A compromised Storage Box                    | Client-side encryption: the box only holds ciphertext                                                                      |
+| A compromised device deleting the repository | Automatic Storage Box snapshots of the whole box, managed only in the Hetzner Console, not over SSH                        |
+| A backup that fails or silently stops        | healthchecks.io alerts when a success ping is missing; `restic check` re-reads data on every run                           |
 
 ## Components
 
-|Item                 |Value                                                                                                       |
-|---------------------|------------------------------------------------------------------------------------------------------------|
-|Repository           |`repository` in [restic.nix](../modules/features/restic.nix); the path is relative to the sub-account's home|
-|Backed up            |`~/Documents`, `~/Pictures`, `~/GrapheneOS` (excluding `.stversions`)                                       |
-|`alpha`              |systemd timer; daily 00:00: backup, `forget --prune`, `check --read-data-subset 500M`                       |
-|`beta`               |launchd agent; daily 12:00: backup only                                                                     |
-|Restic keys          |One per host, all unlocking the same master key; snapshots record the host name (`--host` filters)          |
-|Storage Box snapshots|Daily, 10 kept, so damage must be noticed within **10 days** to be undone                                   |
-|Runs as              |The user on both hosts; no `sudo`                                                                           |
+| Item                  | Value                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Repository            | `repository` in [restic.nix](../modules/features/restic.nix); the path is relative to the sub-account's home |
+| Backed up             | `~/Documents`, `~/Pictures`, `~/GrapheneOS` (excluding `.stversions`)                                        |
+| `alpha`               | systemd timer; daily 00:00: backup, `forget --prune`, `check --read-data-subset 500M`                        |
+| `beta`                | launchd agent; daily 12:00: backup only                                                                      |
+| Restic keys           | One per host, all unlocking the same master key; snapshots record the host name (`--host` filters)           |
+| Storage Box snapshots | Daily, 10 kept, so damage must be noticed within **10 days** to be undone                                    |
+| Runs as               | The user on both hosts; no `sudo`                                                                            |
 
 - **Only `alpha` prunes.** Pruning needs the exclusive repository lock, so the
   Mac never runs `forget`. Retention groups by host, so each machine keeps its
@@ -69,11 +69,11 @@ To restore, copy from `/.snapshots/home.<timestamp>/<user>/` or
    turning off the sub-account's SSH access in the Console; for good by
    *replacing* (never editing) its `authorized_keys`, because a device key has
    full SFTP access to the sub-account's home.
-2. **Read (restic passwords):** who can open the repository. Removing a key stops
-   that password working, but all keys unlock the same master key, which restic
-   cannot rotate: whoever held a password and a copy of the repository can
-   decrypt that copy for good. Layer 1 is what keeps a removed device away from
-   later data.
+2. **Read (restic passwords):** who can open the repository. Removing a key
+   stops that password working, but all keys unlock the same master key, which
+   restic cannot rotate: whoever held a password and a copy of the repository
+   can decrypt that copy for good. Layer 1 is what keeps a removed device away
+   from later data.
 3. **Undo (Storage Box snapshots):** even if a device with valid keys deletes
    the repository, which anything running as the user can do, the Storage Box
    snapshots can be used to recover the data within a 10-day window. A deleted
@@ -82,10 +82,9 @@ To restore, copy from `/.snapshots/home.<timestamp>/<user>/` or
 
 ## Credentials
 
-Each host's restic password, backup SSH key (no passphrase) and monitor ping
-URL are sops secrets under `restic` ([SECRETS.md](SECRETS.md)). A lost backup
-key is replaced, not recovered; a ping URL is copied again from the monitor's
-website.
+Each host's restic password, backup SSH key (no passphrase) and monitor ping URL
+are sops secrets under `restic` ([SECRETS.md](SECRETS.md)). A lost backup key is
+replaced, not recovered; a ping URL is copied again from the monitor's website.
 
 ## Procedures
 
@@ -96,15 +95,20 @@ and password are in place.
 
 1. Create the backup key, without a passphrase:
    `ssh-keygen -t ed25519 -f ~/.ssh/storagebox -N "" -C "restic <hostname>"`.
+
 2. Install it on the sub-account (SSH access must be enabled in the Console):
    `ssh-copy-id -s -p 23 -i ~/.ssh/storagebox <sub-account>@<sub-account>.your-storagebox.de`.
+
 3. From a host that already works, add a restic key:
    `restic-storagebox key add --host <hostname> --user <user>`.
+
 4. Put the private backup key, the password and a new monitor URL in the host's
    secrets ([SECRETS.md](SECRETS.md#adding-or-updating-secrets)), then delete
    `~/.ssh/storagebox` and its `.pub`.
+
 5. Add `restic` to the host's imports in `modules/hosts/<host>` and
    `just switch <host>`. This also pins the Storage Box host key.
+
 6. Run it by hand and confirm the snapshot and the success ping:
 
    ```sh

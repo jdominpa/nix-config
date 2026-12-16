@@ -27,10 +27,10 @@ without writing it to a file.
 
 ## Files and recipients
 
-|File                 |Recipients                         |
-|---------------------|-----------------------------------|
-|`<host>.yaml`        |admin, `<host>`                    |
-|`common/<topic>.yaml`|admin, only the hosts that read it |
+| File                  | Recipients                         |
+| --------------------- | ---------------------------------- |
+| `<host>.yaml`         | admin, `<host>`                    |
+| `common/<topic>.yaml` | admin, only the hosts that read it |
 
 A secret goes in the host's file by default. A value that several hosts must
 share goes in a shared file named after its topic. A module reads a shared
@@ -54,10 +54,10 @@ sops-nix writes each value to `/run/secrets/<name>`. Every secret uses one of
 two presets from `config.secretPresets`, defined in
 [secrets.nix](../modules/system/core/secrets.nix):
 
-|Preset        |Mode / owner   |Use for                                          |
-|--------------|---------------|-------------------------------------------------|
-|`rootOnly`    |`0400` `root`  |root-only consumers (system services, activation)|
-|`userReadable`|`0400` `<user>`|services that run as the user, and the user      |
+| Preset         | Mode / owner    | Use for                                           |
+| -------------- | --------------- | ------------------------------------------------- |
+| `rootOnly`     | `0400` `root`   | root-only consumers (system services, activation) |
+| `userReadable` | `0400` `<user>` | services that run as the user, and the user       |
 
 A module applies a preset to its secret instead of setting `owner` and `mode`
 itself:
@@ -114,8 +114,9 @@ repository, is documented in the [README.md](../README.md#deployment).
 
 2. **Add the host's file** in `nix-secrets`: add the public key under `keys` in
    `.sops.yaml` and a creation rule `^<host>\.yaml$` with `*admin` and the host,
-   then create `<host>.yaml` with `sops` (see [Adding or updating
-   secrets](#adding-or-updating-secrets)). Lastly, commit and push the changes.
+   then create `<host>.yaml` with `sops` (see
+   [Adding or updating secrets](#adding-or-updating-secrets)). Lastly, commit
+   and push the changes.
 
 3. **Update the input and switch** in this repository:
 
@@ -134,8 +135,8 @@ Its key exposes its own file and the shared files it is a recipient of, nothing
 else:
 
 1. Remove the host from `.sops.yaml`, its key, its rule and its entry in every
-   shared rule. For each shared file it was on, [change the
-   recipients](#files-and-recipients) and the values.
+   shared rule. For each shared file it was on,
+   [change the recipients](#files-and-recipients) and the values.
 2. Delete the host's file. This stops nothing on its own: the old ciphertext is
    in the git history, and the old key can decrypt it.
 3. Rotate every secret the host could read, starting with its own (for the

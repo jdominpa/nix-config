@@ -13,15 +13,15 @@ See [./docs](./docs/README.md) for the documentation index,
 
 ### NixOS
 
-These steps assume the host already exists in the flake (see [How to add a new
-host](#how-to-add-a-new-host)).
+These steps assume the host already exists in the flake (see
+[How to add a new host](#how-to-add-a-new-host)).
 
 #### 1. Boot the installer
 
-Download the NixOS ISO image from the NixOS [download
-page](https://nixos.org/download.html#nixos-iso) and create a bootable USB drive
-following the instructions in [Section 2.4.1 "Booting from a USB flash
-drive"](https://nixos.org/manual/nixos/stable/index.html#sec-booting-from-usb)
+Download the NixOS ISO image from the NixOS
+[download page](https://nixos.org/download.html#nixos-iso) and create a bootable
+USB drive following the instructions in
+[Section 2.4.1 "Booting from a USB flash drive"](https://nixos.org/manual/nixos/stable/index.html#sec-booting-from-usb)
 of the NixOS manual. Then, boot the machine from the USB drive.
 
 #### 2. Format the disk
