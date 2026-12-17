@@ -16,6 +16,7 @@ let
   # Keepalives make ssh drop a dead connection after about five minutes,
   # instead of leaving restic waiting on it forever.
   sftpArgsForKey = sshKey: "-i ${sshKey} -o ServerAliveInterval=60 -o ServerAliveCountMax=5";
+
   pathsForHome =
     home:
     map (dir: "${home}/${dir}") [
@@ -23,6 +24,7 @@ let
       "Pictures"
       "GrapheneOS"
     ];
+
   secretsNames = {
     passwordFile = "restic/password";
     healthcheckFile = "restic/healthcheck-url";
@@ -34,6 +36,7 @@ let
       sops.secrets = lib.genAttrs (lib.attrValues secretsNames) (_: config.secretPresets.userReadable);
     };
   secretsForConfig = config: lib.mapAttrs (_: name: config.sops.secrets.${name}.path) secretsNames;
+
   sshSettings = {
     programs.ssh.knownHosts.storagebox = {
       hostNames = [
@@ -43,6 +46,7 @@ let
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
     };
   };
+
   # Reports a run to the monitor: `start` when it begins, then its exit status
   # (0 is success, anything else a failure; a non-numeric status, such as the
   # signal name of a killed run, is sent as `fail`). A failure that cannot be
@@ -161,21 +165,26 @@ in
         script = ''
           set -uo pipefail
 
-          # launchd appends to the log forever. Once it passes 1 MiB, keep only
-          # its last 2000 lines. Rewriting it in place is safe because launchd
-          # holds the file open in append mode, so this run's output still
-          # lands at the new end of the file.
+          # launchd appends to the log forever. Once it grows too large, keep
+          # only its last 2000 lines.
           log=${lib.escapeShellArg logFile}
-          if [ -f "$log" ] && [ "$(wc -c < "$log")" -gt 1048576 ]; then
+          if [ -f "$log" ] && [ "$(wc -c < "$log")" -gt 1000000 ]; then
             tail -n 2000 "$log" > "$log.tmp"
+            # Rewrite the log in place since launchd holds the file open in
+            # append mode, and this way the current run's output still lands at
+            # its new end.
             cat "$log.tmp" > "$log"
             rm -f "$log.tmp"
           fi
 
           echo "=== $(date '+%F %T') backup started ==="
-          # After a wake, launchd starts a missed run before the network is
-          # back. Wait up to 10 minutes for the Storage Box to answer; if it
-          # never does, run anyway, so that the failure is logged and reported.
+          # Wait for a full wake before starting the backup run
+          while [[ "$(/usr/bin/pmset -g systemstate)" != *Graphics* ]]; do
+            sleep 30
+          done
+          echo "=== $(date '+%F %T') full wake ==="
+          # After a wake, the network may still be coming back. Wait up to 10
+          # minutes for the Storage Box to answer; if it never does, run anyway.
           for _ in $(seq 20); do
             /usr/bin/nc -z -G 5 ${resticStoragebox} 23 2> /dev/null && break
             sleep 30
@@ -183,8 +192,10 @@ in
           ${ping} start || true
 
           status=0
-          # `timeout` exits with 124 when it kills a stalled run.
-          timeout --kill-after=5m ${runTimeout} \
+          # `timeout` exits with 124 when it kills a stalled run. `caffeinate`
+          # keeps the Mac from idle sleeping mid-run, but closing the lid still
+          # sleeps it.
+          /usr/bin/caffeinate -i timeout --kill-after=5m ${runTimeout} \
             restic ${sftpOption} backup \
             --host ${lib.escapeShellArg config.networking.hostName} \
             ${retryLock} \

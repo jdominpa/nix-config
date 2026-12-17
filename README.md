@@ -112,6 +112,7 @@ boot files are signed, but the firmware does not know the keys yet.
 
 1. Check that the boot files are signed. Only the kernel images under
    `/boot/EFI/nixos` are expected to be reported as not signed.
+
    ```bash
    sudo sbctl verify
    ```

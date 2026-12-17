@@ -37,9 +37,10 @@ Hetzner Storage Box. On `alpha`, btrbk also keeps local snapshots of `/home`
   all pass. `beta` reports success only on exit status 0; status 3 (some files
   unreadable, e.g. a macOS TCC denial) counts as a failure. Without the ping URL
   secret the ping fails; the run itself does not.
-- **Stalled runs** are killed after 6 hours and reported as failures; SSH
-  keepalives drop a dead connection after about five minutes. After a wake,
-  `beta` waits up to 10 minutes for the Storage Box to answer before running.
+- **Stalled runs** are killed after 6 hours and reported as failures and SSH
+  keepalives drop a dead connection after about five minutes. A run `beta`
+  missed while asleep waits for a full wake, then up to 10 minutes for the
+  Storage Box to answer, before it starts.
 - **`restic-storagebox`** is a wrapper that supplies the repository, password
   file and SSH key, so plain restic arguments can be appended. It exists on both
   hosts.
