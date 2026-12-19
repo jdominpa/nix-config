@@ -83,12 +83,6 @@ repair-store *paths:
 install host ip: check-untracked-files
     @scripts/install.sh {{ quote(host) }} {{ quote(ip) }}
 
-# Run a VM shaped like alpha to rehearse the installation: `install`, nothing, or `reset` (see README.md)
-[group('install')]
-[linux]
-vm mode="":
-    @scripts/vm.sh {{ mode }}
-
 # Rebuild and switch the specified NixOS configuration
 [group('NixOS')]
 [linux]

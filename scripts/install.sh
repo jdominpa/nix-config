@@ -51,10 +51,9 @@ done
 unset p2
 
 # Formats every disk in `disko.nix` with the passphrase, which reaches the
-# installer's RAM through a pipe and never touches a disk. Builds on the target,
-# so this machine can be a Mac, unless `BUILD_ON=local` (faster when this
-# machine already has most of the system, as when rehearsing in `just vm`).
-# Stops before the reboot to set the user's password.
+# installer's RAM through a pipe and never touches a disk. Builds on the target
+# unless `BUILD_ON=local` is used (faster on a Linux machine that already has
+# most of the system). Stops before the reboot to set the user's password.
 step "installing $host"
 "${nix_cmd[@]}" run --inputs-from "$flake_root" nixpkgs#nixos-anywhere -- \
 	--flake "$flake_root#$host" \
@@ -63,7 +62,7 @@ step "installing $host"
 	--phases kexec,disko,install \
 	--generate-hardware-config nixos-generate-config "$host_dir/_hardware.nix" \
 	--extra-files "$extra" \
-	--disk-encryption-keys /tmp/secret.key <(printf %s "$p")
+	--disk-encryption-keys /tmp/disk.key <(printf %s "$p")
 unset p
 
 step "setting the password of $user"

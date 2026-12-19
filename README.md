@@ -105,6 +105,15 @@ boot files are signed, but the firmware does not know the keys yet.
 
 From here on every rebuild signs the new generation by itself.
 
+#### 5. Enroll the TPM
+
+Until a TPM2 keyslot is enrolled, both disks ask for the full passphrase at
+boot. The keyslot is bound to PCR 7, which only takes its final value on the
+first boot with Secure Boot on. So enroll it on each LUKS volume **after the
+reboot** in step 4, once `bootctl status` reports `enabled (user)`, and not in
+the same boot as `sbctl enroll-keys`:
+[Re-enrolling the TPM](docs/OPERATIONS.md#re-enrolling-the-tpm).
+
 ### macOS
 
 For first time deployment, install
