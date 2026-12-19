@@ -30,6 +30,8 @@ let
           content = {
             type = "luks";
             name = "crypted";
+            # Passphrase for installation with nixos-anywhere and `just install`
+            passwordFile = "/tmp/secret.key";
             settings = {
               # TRIM for SSDs; slightly less secure, better performance
               allowDiscards = true;
@@ -106,6 +108,9 @@ let
         content = {
           type = "luks";
           name = "cryptdata";
+          # Same passphrase as the system disk, so one PIN or passphrase at boot
+          # unlocks both
+          passwordFile = "/tmp/secret.key";
           settings = {
             allowDiscards = true;
             # Boot does not wait for it if the disk is missing

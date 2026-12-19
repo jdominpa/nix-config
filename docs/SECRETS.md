@@ -98,8 +98,9 @@ a new or changed value is invisible here until the lock moves.
 
 ## Adding a new host
 
-Installing the system itself, including how the installer gets the private
-repository, is documented in the [README.md](../README.md#deployment).
+Installing the system itself is documented in the
+[README.md](../README.md#deployment). A NixOS host gets its key from the admin
+machine during the installation, so it skips step 1 and the switch in step 3.
 
 1. **Create the host key** on the host:
 

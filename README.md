@@ -13,6 +13,10 @@ See [./docs](./docs/README.md) for the documentation index,
 
 ### NixOS
 
+The installation runs from another machine (the _admin machine_) with
+[nixos-anywhere](https://github.com/nix-community/nixos-anywhere). The admin
+machine needs Nix, this repository and SSH access to `nix-secrets`.
+
 These steps assume the host already exists in the flake (see
 [How to add a new host](#how-to-add-a-new-host)).
 
@@ -24,90 +28,47 @@ USB drive following the instructions in
 [Section 2.4.1 "Booting from a USB flash drive"](https://nixos.org/manual/nixos/stable/index.html#sec-booting-from-usb)
 of the NixOS manual. Then, boot the machine from the USB drive.
 
-#### 2. Setup the installation environment
-
-Open a root shell.
+Give root a temporary password, start SSH and note the machine's IP address:
 
 ```bash
-sudo -i
+sudo passwd root
+sudo systemctl start sshd
+ip -brief address
 ```
 
-The flake reads the private `nix-secrets` repository, which the installer cannot
-access. Create a fine-grained GitHub token that can only read `nix-secrets`
-(Contents: read-only) and expires in a day, and give it to `nix`. Revoke it once
-the installation is done.
+#### 2. Prepare the installation
+
+The remaining steps run on the admin machine, in this repository. Copy your SSH
+key to the installer:
 
 ```bash
-export NIX_CONFIG="experimental-features = nix-command flakes
-access-tokens = github.com=<token>"
+ssh-copy-id root@<ip>
 ```
 
-The host's age key is created after the first login
-([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
+Identify the disks with `ssh root@<ip> ls -l /dev/disk/by-id/` and set each
+`device` in the host's `disko.nix` to the disk's `/dev/disk/by-id/` path.
 
-#### 3. Format the disk
-
-`access-tokens` only applies to `github:` inputs, so lock the secrets input to
-one. Step 4 undoes this change.
+#### 3. Install NixOS
 
 ```bash
-git clone https://github.com/jdominpa/nix-config /tmp/nix-config
-nix flake lock /tmp/nix-config --override-input secrets github:jdominpa/nix-secrets
+just install <hostname> <ip>
 ```
 
-Identify the system disk with `ls -l /dev/disk/by-id/` and set `device` in the
-host's `disko.nix` to the disk's `/dev/disk/by-id/` path. Then, format it:
+It creates the Secure Boot keys and the host's age key, and stops to let you
+give the age key the host's file in `nix-secrets`, as described in
+[SECRETS.md](docs/SECRETS.md#adding-a-new-host) for a new host or
+[SECRETS.md](docs/SECRETS.md#a-host-is-lost-or-compromised) for a reinstall.
+Then it asks for the LUKS passphrase, formats every disk in the host's
+`disko.nix`, writes the host's `_hardware.nix`, installs, asks for the user's
+password and reboots.
 
-```bash
-nix run --inputs-from /tmp/nix-config disko -- \
-  --mode destroy,format,mount \
-  --flake /tmp/nix-config#<hostname>
-```
+Commit and push the changes to `disko.nix` and `_hardware.nix`.
 
-This formats every disk in the host's `disko.nix`. To format one disk only, use
-`#<hostname>-<disk>`.
-
-#### 4. Generate hardware configuration
-
-Generate it without file systems (disko manages those) and copy it into the
-host's `hardware.nix`:
-
-```bash
-nixos-generate-config --no-filesystems --root /mnt
-```
-
-#### 5. Install NixOS
-
-Since every NixOS host uses Secure Boot and signs its boot files during the
-installation, the signing keys have to be in place before `nixos-install` runs.
-
-```bash
-# Create the Secure Boot keys and copy them to the new system
-nix run nixpkgs#sbctl -- create-keys
-mkdir -p /mnt/var/lib
-cp -a /var/lib/sbctl /mnt/var/lib/
-
-# Install NixOS with <hostname> configuration
-nixos-install --flake /tmp/nix-config#<hostname> --root /mnt
-
-# Set user password for any users defined in the configuration
-nixos-enter --root /mnt -c 'passwd <username>'
-
-# Undo the lock file change from step 2, then copy the flake (with the
-# hardware.nix changes) to the machine's filesystem
-git -C /tmp/nix-config checkout flake.lock
-cp -r /tmp/nix-config /mnt/etc/nixos/nix-config
-
-# Unmount and reboot
-umount -R /mnt
-reboot
-```
-
-#### 6. Enable Secure Boot
+#### 4. Enable Secure Boot
 
 Secure Boot is provided by
 [lanzaboote](https://github.com/nix-community/lanzaboote), which the
-`secure-boot` module sets up in place of plain systemd-boot. After Step 4 the
+`secure-boot` module sets up in place of plain systemd-boot. After step 3 the
 boot files are signed, but the firmware does not know the keys yet.
 
 1. Check that the boot files are signed. Only the kernel images under
@@ -185,9 +146,9 @@ sysadminctl -screenLock status
 1. Copy an existing host directory under `modules/hosts/` (`alpha` for NixOS,
    `beta` for macOS) and change `hostName`.
 2. Adjust the module list in its `default.nix`, including the users under
-   `modules/users/` the host needs, and set `users.primaryUser`.
-3. NixOS: set `device` in `disko.nix`, and replace `hardware.nix` with the
-   output of `nixos-generate-config` (step 3 above).
+   `modules/users/` needed by the host, and set `users.primaryUser`.
+3. For NixOS hosts, `device` in `disko.nix` and `_hardware.nix` are filled in
+   during the installation.
 4. Add its secrets file ([SECRETS.md](docs/SECRETS.md#adding-a-new-host)).
 
 ## References

@@ -19,6 +19,8 @@ Every file under `modules/` is a flake-parts module, auto-imported by
   settings that are not programs (the nix daemon, boot, hardening, locale,
   users) and from the features they import.
 - `modules/flake-parts/` — flake-level wiring (formatting, dev shell).
+- `scripts/` — the shell scripts behind the longer `just` recipes, with shared
+  helpers (`error`, `die`, `step`) in `lib.sh`.
 - `docs/` — notes on what the code cannot express: `BACKUPS.md`, `SECRETS.md`,
   `OPERATIONS.md` and `WORKAROUNDS.md`. See "Documentation" below.
 
@@ -29,6 +31,8 @@ Every file under `modules/` is a flake-parts module, auto-imported by
 - `just check` — evaluate the flake and run its tests.
 - `just fmt` — format the repo.
 - `just update [inputs...]` — update flake inputs.
+- `just install <host> <ip>` — install a NixOS host from another machine with
+  nixos-anywhere (see `README.md`).
 
 ## Formatting
 

@@ -19,6 +19,7 @@ in
     in
     {
       imports = [
+        ./_hardware.nix
         inputs.nixos-hardware.nixosModules.common-cpu-intel
         inputs.nixos-hardware.nixosModules.common-pc-ssd
       ]
