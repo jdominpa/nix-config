@@ -32,21 +32,21 @@ ssh "$target" tar -C / -c var/lib/sbctl | tar -C "$extra" -xp
 step "creating the age key of $host"
 install -d -m 700 "$extra/var/lib/sops-nix"
 "${nix_cmd[@]}" shell --inputs-from "$flake_root" nixpkgs#age \
-	-c age-keygen -o "$extra/var/lib/sops-nix/key.txt"
+    -c age-keygen -o "$extra/var/lib/sops-nix/key.txt"
 echo "add this key to the host's file in nix-secrets and push the changes"
 read -rp "press Enter to update the secrets input, Ctrl-C to abort "
 "${nix_cmd[@]}" flake update --commit-lock-file --flake "$flake_root" secrets
 
 while true; do
-	read -rsp "LUKS passphrase: " p && echo
-	read -rsp "LUKS passphrase again: " p2 && echo
-	if [[ -z $p ]]; then
-		error "the passphrase is empty, try again"
-	elif [[ $p != "$p2" ]]; then
-		error "the passphrases do not match, try again"
-	else
-		break
-	fi
+    read -rsp "LUKS passphrase: " p && echo
+    read -rsp "LUKS passphrase again: " p2 && echo
+    if [[ -z $p ]]; then
+        error "the passphrase is empty, try again"
+    elif [[ $p != "$p2" ]]; then
+        error "the passphrases do not match, try again"
+    else
+        break
+    fi
 done
 unset p2
 
@@ -56,13 +56,13 @@ unset p2
 # most of the system). Stops before the reboot to set the user's password.
 step "installing $host"
 "${nix_cmd[@]}" run --inputs-from "$flake_root" nixpkgs#nixos-anywhere -- \
-	--flake "$flake_root#$host" \
-	--target-host "$target" \
-	--build-on "${BUILD_ON:-remote}" \
-	--phases kexec,disko,install \
-	--generate-hardware-config nixos-generate-config "$host_dir/_hardware.nix" \
-	--extra-files "$extra" \
-	--disk-encryption-keys /tmp/disk.key <(printf %s "$p")
+    --flake "$flake_root#$host" \
+    --target-host "$target" \
+    --build-on "${BUILD_ON:-remote}" \
+    --phases kexec,disko,install \
+    --generate-hardware-config nixos-generate-config "$host_dir/_hardware.nix" \
+    --extra-files "$extra" \
+    --disk-encryption-keys /tmp/disk.key <(printf %s "$p")
 unset p
 
 step "setting the password of $user"

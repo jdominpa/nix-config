@@ -17,7 +17,11 @@
           deadnix.enable = true;
           nixfmt.enable = true;
           statix.enable = true;
-          shfmt.enable = true;
+          shfmt = {
+            enable = true;
+            # Spaces instead of tabs (shfmt's default)
+            indent_size = 4;
+          };
           just.enable = true;
           mdformat = {
             enable = true;

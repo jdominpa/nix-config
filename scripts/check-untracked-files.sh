@@ -12,8 +12,8 @@ shopt -s lastpipe
 git -C "$flake_root" ls-files --others --exclude-standard modules | mapfile -t files
 
 if ((${#files[@]} > 0)); then
-	printf -v quoted '%q ' "${files[@]}"
-	die "untracked files under 'modules/' are not part of the flake:" \
-		"${files[@]/#/  }" \
-		"run 'git add -N ${quoted% }' to add them"
+    printf -v quoted '%q ' "${files[@]}"
+    die "untracked files under 'modules/' are not part of the flake:" \
+        "${files[@]/#/  }" \
+        "run 'git add -N ${quoted% }' to add them"
 fi
