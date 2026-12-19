@@ -105,7 +105,7 @@ repository, is documented in the [README.md](../README.md#deployment).
 
    ```sh
    sudo install -d -m 700 /var/lib/sops-nix
-   sudo env PATH="$PATH" sh -c 'umask 077; age-keygen -o /var/lib/sops-nix/key.txt'
+   sudo env PATH="$PATH" age-keygen -o /var/lib/sops-nix/key.txt
    sudo env PATH="$PATH" age-keygen -y /var/lib/sops-nix/key.txt   # public key
    ```
 
