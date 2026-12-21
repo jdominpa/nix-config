@@ -74,14 +74,14 @@ verify-store:
 repair-store *paths:
     nix store repair {{ paths }}
 
-#
-#  NixOS related commands
-#
-
-# Install a NixOS host on a machine booted from the NixOS installer (see README.md)
+# Install a NixOS host on a machine booted from the NixOS installer
 [group('install')]
 install host ip: check-untracked-files
     @scripts/install.sh {{ quote(host) }} {{ quote(ip) }}
+
+#
+#  NixOS related commands
+#
 
 # Rebuild and switch the specified NixOS configuration
 [group('NixOS')]
