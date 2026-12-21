@@ -18,7 +18,6 @@ in
     { wlib, ... }:
     {
       imports = [ wlib.wrapperModules.nh ];
-      ask = true;
       # Use unicode icons in nh's output
       envDefault.NERD_FONTS = "0";
     };
