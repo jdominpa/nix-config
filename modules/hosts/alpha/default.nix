@@ -121,13 +121,14 @@ in
               "lambda"
             ];
           };
-          SeedVault = {
-            path = "${home}/GrapheneOS/SeedVault";
+          seedvault = {
+            path = "${home}/GrapheneOS/seedvault";
             type = "receiveonly";
-            versioning = {
-              type = "trashcan";
-              params.cleanoutDays = "7";
-            };
+            devices = [ "lambda" ];
+          };
+          app-backups = {
+            path = "${home}/GrapheneOS/app-backups";
+            type = "receiveonly";
             devices = [ "lambda" ];
           };
         };
