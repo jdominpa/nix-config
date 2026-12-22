@@ -21,17 +21,18 @@
   :bind (("C-c o s" . org-store-link)
          :map org-mode-map
          ("M-g o" . consult-org-heading))
+  :init
+  (setq org-directory (expand-file-name "~/Documents/org"))
   :config
   (setopt org-enforce-todo-dependencies t
           org-enforce-todo-checkbox-dependencies t)
   ;; General settings
-  (setq org-directory (expand-file-name "~/Documents/org")
-        org-read-date-prefer-future 'time
+  (setq org-read-date-prefer-future 'time
         org-log-done 'time
         org-log-into-drawer t
         org-log-redeadline 'time
         org-log-reschedule 'time
-        org-todo-keywords '((sequence "TODO(t)" "HOLD(h@/!)" "|" "CANCELED(c@)" "DONE(d!)"))
+        org-todo-keywords '((sequence "TODO(t)" "HOLD(h@/!)" "|" "CANCELLED(c@)" "DONE(d!)"))
         ;; Subscript behavior
         org-use-sub-superscripts '{}
         ;; Appearance
@@ -49,9 +50,7 @@
 (use-package org-agenda
   :bind ("C-c o a" . org-agenda)
   :config
-  (setq org-agenda-files (mapcar
-                          (lambda (file) (expand-file-name file org-directory))
-                          '("agenda.org" "inbox.org"))
+  (setq org-agenda-files `(,org-directory)
         org-agenda-window-setup 'current-window
         org-deadline-past-days 365
         org-scheduled-past-days 365
@@ -165,7 +164,9 @@
          ("C-c C-d C-i" . denote-dired-link-marked-notes)
          ("C-c C-d C-r" . denote-dired-rename-files)
          ("C-c C-d C-k" . denote-dired-rename-marked-files-with-keywords)
-         ("C-c C-d C-R" . denote-dired-rename-marked-files-using-front-matter)))
+         ("C-c C-d C-R" . denote-dired-rename-marked-files-using-front-matter))
+  :config
+  (setq denote-directory (expand-file-name "notes/" org-directory)))
 
 (use-package denote-org
   :ensure t
